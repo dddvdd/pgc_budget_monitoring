@@ -1,6 +1,7 @@
-# Rust build artifacts
+# Rust build artifacts & release bundles
 /target/
 *.exe
+*.zip
 **/*.rs.bk
 
 # Local SQLite databases (fresh users auto-generate their own clean database)

@@ -23,11 +23,13 @@
   body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
   .hidden { display: none !important; }
   button { cursor: pointer; font-family: inherit; font-size: 13px; border-radius: 6px; border: 1px solid transparent; padding: 7px 13px; font-weight: 500; transition: 0.15s; }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
   .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
-  .btn-secondary:hover { background: #f8fafc; }
+  .btn-secondary:hover:not(:disabled) { background: #f8fafc; }
   .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
   .btn-danger { background: var(--danger); color: #fff; }
   .btn-sm { padding: 4px 9px; font-size: 12px; }
   input, select, textarea { font-family: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; width: 100%; background: #fff; }
@@ -45,47 +47,103 @@
   .alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
 
   /* App Shell */
-  .app { display: flex; min-height: 100vh; }
-  .sidebar { width: 230px; background: var(--sidebar-bg); color: var(--sidebar-text); display: flex; flex-direction: column; flex-shrink: 0; }
-  .brand { padding: 18px 16px; border-bottom: 1px solid #1e293b; }
+  .app { display: flex; min-height: 100vh; align-items: flex-start; }
+  .sidebar { width: 235px; height: 100vh; position: sticky; top: 0; background: var(--sidebar-bg); color: var(--sidebar-text); display: flex; flex-direction: column; flex-shrink: 0; z-index: 20; }
+  .brand { padding: 18px 16px; border-bottom: 1px solid #1e293b; flex-shrink: 0; }
   .brand h2 { margin: 0; font-size: 16px; color: #fff; }
-  .brand small { color: #94a3b8; font-size: 11px; }
-  .nav { padding: 10px 8px; flex: 1; }
+  .fy-box { padding: 10px 12px; border-bottom: 1px solid #1e293b; background: #1e293b; flex-shrink: 0; }
+  .fy-box label { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+  .fy-box select { background: #0f172a; color: #f8fafc; border-color: #334155; font-weight: 600; font-size: 13px; }
+  .closed-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-wide { max-width: 980px; }
+  .nav { padding: 10px 8px; flex: 1; overflow-y: auto; }
   .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; padding: 9px 12px; border-radius: 6px; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; }
   .nav-btn:hover { background: #1e293b; color: #fff; }
   .nav-btn.active { background: var(--primary); color: #fff; }
-  .user-box { padding: 14px 16px; border-top: 1px solid #1e293b; font-size: 12px; }
-  .user-box .role-pill { display: inline-block; padding: 2px 7px; border-radius: 99px; background: #334155; color: #e2e8f0; font-size: 11px; margin-top: 4px; }
-  .main { flex: 1; padding: 24px; overflow-x: auto; }
+  .user-box { position: relative; padding: 10px 12px; border-top: 1px solid #1e293b; flex-shrink: 0; }
+  .user-trigger { width: 100%; background: transparent; border: 1px solid transparent; color: var(--sidebar-text); padding: 8px 10px; border-radius: 8px; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .user-trigger:hover { background: #1e293b; }
+  .user-trigger .u-name { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.25; }
+  .user-trigger .role-pill { display: inline-block; padding: 2px 7px; border-radius: 99px; background: #334155; color: #cbd5e1; font-size: 11px; margin-top: 4px; }
+  .user-trigger .u-caret { color: #94a3b8; font-size: 12px; }
+  .user-menu { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 6px); background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 6px; box-shadow: 0 12px 28px rgba(0,0,0,0.35); z-index: 30; display: flex; flex-direction: column; gap: 4px; }
+  .user-menu button { width: 100%; text-align: left; background: transparent; color: #e2e8f0; border: none; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+  .user-menu button:hover { background: #334155; color: #fff; }
+  .user-menu button.u-logout { color: #fca5a5; }
+  .user-menu button.u-logout:hover { background: #7f1d1d; color: #fff; }
+  .main { flex: 1; min-width: 0; padding: 24px; }
   .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
-  .page-header h1 { margin: 0; font-size: 20px; }
+  .page-header h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+  .fy-pill { font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 99px; }
 
-  /* Cards & Tables */
+  /* Cards, Filter Bar & Tables */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
   .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
   .kpi .k-label { font-size: 12px; color: var(--muted); }
   .kpi .k-val { font-size: 21px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 18px; }
-  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  .filter-bar input { max-width: 300px; }
+  .filter-bar select { max-width: 180px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
   th { font-size: 12px; color: var(--muted); font-weight: 600; background: #f8fafc; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
-  .b-active, .b-approved, .b-paid { background: #dcfce7; color: #166534; }
-  .b-exhausted { background: #fee2e2; color: #991b1b; }
+  .b-active, .b-approved, .b-paid, .b-completed { background: #dcfce7; color: #166534; }
+  .b-exhausted, .b-cancelled, .b-inactive { background: #fee2e2; color: #991b1b; }
   .b-draft, .b-pending { background: #fef3c7; color: #92400e; }
   .b-served { background: #dbeafe; color: #1e40af; }
   .row-contingency { background-color: #e0f2fe; }
+  .row-cancelled { opacity: 0.65; }
+  .link-btn { background: none; border: none; padding: 0; color: var(--primary); font-weight: 600; text-align: left; font-size: inherit; }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* Utilization Bar */
+  .util-bar { height: 5px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 5px; max-width: 220px; }
+  .util-fill { height: 100%; border-radius: 99px; }
+  .util-ok { background: #16a34a; }
+  .util-warn { background: #d97706; }
+  .util-crit { background: #dc2626; }
 
   /* Modal */
   .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-  .modal { background: var(--surface); border-radius: 10px; max-width: 780px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+  .modal { background: var(--surface); border-radius: 10px; max-width: 820px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
   .modal-header h3 { margin: 0; font-size: 17px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  /* Toast */
+  .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+  .toast { padding: 11px 15px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 500; box-shadow: 0 8px 20px rgba(0,0,0,0.18); animation: fadein 0.2s ease; }
+  .toast-success { background: #15803d; }
+  .toast-error { background: #b91c1c; }
+  .toast-info { background: #1e293b; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* User Guide (ADHD-friendly cards & accordions) */
+  .guide-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .guide-pill { background: #fff; border: 1px solid var(--border); color: var(--primary); padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; text-decoration: none; }
+  .guide-pill:hover { background: #eff6ff; border-color: #93c5fd; }
+  .step-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .step-card { border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 8px; padding: 12px 14px; background: #f8fafc; }
+  .step-card.step-2 { border-left-color: var(--success); }
+  .step-card.step-3 { border-left-color: #7c3aed; }
+  .step-num { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+  .step-title { font-size: 14px; font-weight: 700; margin: 3px 0 6px; }
+  .step-desc { font-size: 12.5px; color: #334155; line-height: 1.45; margin: 0; }
+  .chk-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .chk-list li { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-size: 13px; line-height: 1.4; }
+  .chk-list input[type="checkbox"] { width: auto; margin-top: 3px; flex-shrink: 0; }
+  details.faq { border: 1px solid var(--border); border-radius: 6px; padding: 9px 12px; margin-bottom: 8px; background: #fff; }
+  details.faq[open] { background: #f8fafc; border-color: #cbd5e1; }
+  details.faq summary { cursor: pointer; font-weight: 600; font-size: 13px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.faq summary::after { content: "+"; font-weight: 700; color: var(--primary); font-size: 15px; }
+  details.faq[open] summary::after { content: "−"; }
+  details.faq .faq-body { margin-top: 8px; font-size: 12.5px; color: #334155; line-height: 1.5; border-top: 1px solid var(--border); padding-top: 8px; }
 </style>
 </head>
 <body>
@@ -94,12 +152,12 @@
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <h1>Budget Monitoring System</h1>
-    <p class="sub">Provincial Government of Cagayan — PESO</p>
+    <p id="loginOfficeSub" class="sub">Provincial Government of Cagayan</p>
     <div id="loginError" class="alert alert-error hidden"></div>
     <form id="loginForm">
       <div class="form-group">
         <label for="loginUser">Username</label>
-        <input id="loginUser" type="text" required autocomplete="username" placeholder="admin or encoder">
+        <input id="loginUser" type="text" required autocomplete="username" placeholder="Enter your username">
       </div>
       <div class="form-group">
         <label for="loginPass">Password</label>
@@ -108,7 +166,7 @@
       <button type="submit" class="btn-primary" style="width:100%">Sign In</button>
     </form>
     <p style="margin:14px 0 0; font-size:12px; color:var(--muted)">
-      Default accounts: <code>admin / admin123</code> or <code>encoder / encoder123</code>
+      Contact your system administrator if you need account access or a password reset.
     </p>
   </div>
 </div>
@@ -117,8 +175,11 @@
 <div id="appView" class="app hidden">
   <aside class="sidebar">
     <div class="brand">
-      <h2>Budget Monitor</h2>
-      <small>Rust Edition · SQLite WAL</small>
+      <h2>Budget Monitoring</h2>
+    </div>
+    <div class="fy-box">
+      <label for="fySelector">Fiscal Year Dataset</label>
+      <select id="fySelector"></select>
     </div>
     <nav class="nav">
       <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
@@ -127,25 +188,41 @@
       <button class="nav-btn" data-tab="obrs">Obligation Requests</button>
       <button class="nav-btn" data-tab="dvs">Disbursement Vouchers</button>
       <button class="nav-btn admin-only" data-tab="augmentations">Augmentations</button>
+      <button class="nav-btn admin-only" data-tab="fiscal-years">Fiscal Years & Rollover</button>
+      <button class="nav-btn admin-only" data-tab="users">Users</button>
+      <button class="nav-btn admin-only" data-tab="settings">Settings & Backup</button>
       <button class="nav-btn admin-only" data-tab="audit">Audit Trail</button>
+      <button class="nav-btn" data-tab="guide">? User Guide</button>
     </nav>
-    <div class="user-box">
-      <div id="userFullName" style="font-weight:600"></div>
-      <div id="userRole" class="role-pill"></div>
-      <div style="margin-top:10px">
-        <button id="logoutBtn" class="btn-secondary btn-sm" style="width:100%">Sign Out</button>
+    <div class="user-box" id="userBox">
+      <div id="userMenu" class="user-menu hidden">
+        <button id="changePwdBtn" type="button">Change Password</button>
+        <button id="logoutBtn" type="button" class="u-logout">Sign Out</button>
       </div>
+      <button id="userMenuTrigger" class="user-trigger" type="button" aria-expanded="false">
+        <div>
+          <div id="userFullName" class="u-name"></div>
+          <div id="userRole" class="role-pill"></div>
+        </div>
+        <span class="u-caret">▴</span>
+      </button>
     </div>
   </aside>
 
   <main class="main">
+    <div id="closedFyBanner" class="closed-banner hidden">
+      <span id="closedFyText"></span>
+      <button class="btn-secondary btn-sm admin-only" onclick="switchTab('fiscal-years')">Manage Fiscal Years</button>
+    </div>
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel">
       <div class="page-header">
-        <h1>Dashboard</h1>
-        <div style="display:flex; gap:8px; align-items:center">
+        <h1>Dashboard <span id="dashFY" class="fy-pill"></span></h1>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
           <span id="dashUpdated" style="font-size:12px; color:var(--muted)"></span>
-          <button id="btnPrintSummary" class="btn-secondary">Print Budget Summary</button>
+          <button id="btnMonthlyReport" class="btn-success">Monthly Report (MRO)</button>
+          <button id="btnPrintSummary" class="btn-secondary">Print Summary</button>
+          <button id="btnExportSummary" class="btn-secondary">Export CSV</button>
           <button id="btnRecalc" class="btn-secondary admin-only">Recalculate Budgets</button>
           <button id="btnRefreshDash" class="btn-primary">Refresh</button>
         </div>
@@ -155,9 +232,9 @@
         <div class="kpi"><div class="k-label">Budgetary Reservation – Unobligated</div><div id="kpiUnobligated" class="k-val" style="color:var(--warning)">—</div></div>
         <div class="kpi"><div class="k-label">Total Obligated</div><div id="kpiObligated" class="k-val">—</div></div>
         <div class="kpi"><div class="k-label">Total Available</div><div id="kpiAvailable" class="k-val" style="color:var(--success)">—</div></div>
-        <div class="kpi"><div class="k-label">PR / OBR / DV</div><div id="kpiCounts" class="k-val">—</div></div>
+        <div class="kpi"><div class="k-label">Active PR / OBR / DV</div><div id="kpiCounts" class="k-val">—</div></div>
       </div>
-      <div class="card">
+      <div class="card writer-only">
         <div class="card-title"><span>Quick Actions</span></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap">
           <button class="btn-primary btn-sm" onclick="switchTab('prs'); openPRModal(null)">+ New PR</button>
@@ -167,7 +244,7 @@
       </div>
       <div class="card">
         <div class="card-title">
-          <span>Account Breakdown</span>
+          <span>Account Breakdown <small style="font-weight:400; color:var(--muted)">(click any account to view ledger)</small></span>
           <span style="font-size:12px; font-weight:400; color:var(--muted)"><span style="display:inline-block; width:12px; height:12px; background:#e0f2fe; border:1px solid #bae6fd; vertical-align:middle; margin-right:4px"></span>Light blue = 10% Contingency</span>
         </div>
         <table>
@@ -180,7 +257,7 @@
           <tbody id="dashAccountsBody"></tbody>
         </table>
       </div>
-      <div class="card">
+      <div class="card admin-only">
         <div class="card-title"><span>Recent Activities</span></div>
         <table>
           <thead>
@@ -201,10 +278,18 @@
         </div>
       </div>
       <div class="card">
+        <div class="filter-bar">
+          <input id="searchAcc" placeholder="Search code, name, or category...">
+          <select id="filterAccStatus">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Exhausted">Exhausted</option>
+          </select>
+        </div>
         <table>
           <thead>
             <tr>
-              <th>Account Code</th><th>Account Name</th><th class="num">Budget</th>
+              <th>Account Code</th><th>Account Name</th><th>Category</th><th class="num">Budget</th>
               <th>Contingency</th><th class="num">Available</th><th>Status</th><th>Actions</th>
             </tr>
           </thead>
@@ -217,9 +302,23 @@
     <section id="tab-prs" class="tab-panel hidden">
       <div class="page-header">
         <h1>Purchase Requests (PR)</h1>
-        <button id="btnNewPR" class="btn-primary">+ New Purchase Request</button>
+        <div style="display:flex; gap:8px">
+          <button id="btnExportPRs" class="btn-secondary">Export CSV</button>
+          <button id="btnNewPR" class="btn-primary writer-only">+ New Purchase Request</button>
+        </div>
       </div>
       <div class="card">
+        <div class="filter-bar">
+          <input id="searchPR" placeholder="Search PR #, payee, account, or purpose...">
+          <select id="filterPRStatus">
+            <option value="">All Statuses</option>
+            <option value="Draft">Draft</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Served">Served</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
         <table>
           <thead>
             <tr>
@@ -236,9 +335,21 @@
     <section id="tab-obrs" class="tab-panel hidden">
       <div class="page-header">
         <h1>Obligation Requests (OBR)</h1>
-        <button id="btnDirectOBR" class="btn-primary">+ Direct OBR</button>
+        <div style="display:flex; gap:8px">
+          <button id="btnExportOBRs" class="btn-secondary">Export CSV</button>
+          <button id="btnDirectOBR" class="btn-primary writer-only">+ Direct OBR</button>
+        </div>
       </div>
       <div class="card">
+        <div class="filter-bar">
+          <input id="searchOBR" placeholder="Search OBR #, PR #, payee, account, or purpose...">
+          <select id="filterOBRStatus">
+            <option value="">All Statuses</option>
+            <option value="Approved">Approved</option>
+            <option value="Paid">Paid</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
         <table>
           <thead>
             <tr>
@@ -255,8 +366,17 @@
     <section id="tab-dvs" class="tab-panel hidden">
       <div class="page-header">
         <h1>Disbursement Vouchers (DV)</h1>
+        <button id="btnExportDVs" class="btn-secondary">Export CSV</button>
       </div>
       <div class="card">
+        <div class="filter-bar">
+          <input id="searchDV" placeholder="Search DV #, OBR #, payee, or check #...">
+          <select id="filterDVStatus">
+            <option value="">All Statuses</option>
+            <option value="Approved">Approved</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
         <table>
           <thead>
             <tr>
@@ -276,15 +396,115 @@
         <button id="btnNewAugmentation" class="btn-primary">+ New Augmentation</button>
       </div>
       <div class="card">
+        <div class="filter-bar">
+          <input id="searchAug" placeholder="Search source, destination, or justification...">
+        </div>
         <table>
           <thead>
             <tr>
-              <th>Date</th><th>Source Account</th><th>Destination Account</th>
-              <th class="num">Amount</th><th>Justification</th><th>Prepared By</th>
+              <th>Date</th><th>From (Sources)</th><th>To (Uses)</th>
+              <th class="num">Total Amount</th><th>Justification</th><th>Requested By</th><th>Actions</th>
             </tr>
           </thead>
           <tbody id="augmentationsBody"></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- FISCAL YEARS & ROLLOVER (ADMIN) -->
+    <section id="tab-fiscal-years" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>Fiscal Years & Year-End Rollover</h1>
+        <div style="display:flex; gap:8px">
+          <button id="btnNewBlankFY" class="btn-secondary">+ Create Blank Year</button>
+          <button id="btnStartRollover" class="btn-primary">↻ Year-End Rollover Wizard</button>
+        </div>
+      </div>
+      <div class="card">
+        <p style="margin:0 0 12px; color:var(--muted); font-size:13px">
+          Each Fiscal Year is an isolated budget dataset inside the same database — users, Chart of Accounts, and signatories carry over automatically while PR/OBR/DV sequences reset cleanly to <code>001</code>. Closed years remain permanently searchable and printable as read-only archives.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Fiscal Year</th><th>Status</th><th class="num">Accounts</th>
+              <th class="num">Total Budget</th><th class="num">Obligated</th><th class="num">Available</th>
+              <th>Notes</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- USERS (ADMIN) -->
+    <section id="tab-users" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>User Accounts</h1>
+        <button id="btnAddUser" class="btn-primary">+ Add User</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th><th>Full Name</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS & BACKUP (ADMIN) -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>Settings & Database Backup</h1>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Office & Report Signatories</span></div>
+        <form id="settingsForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="setOffice">Office / Agency Full Name</label>
+              <input id="setOffice" required placeholder="e.g. Provincial Government of Cagayan — Provincial Budget Office">
+            </div>
+            <div class="form-group">
+              <label for="setDeptShort">Department / Office Short Name (auto-fills PRs)</label>
+              <input id="setDeptShort" required placeholder="e.g. PESO, PBO, PEO, PHO, OPG">
+            </div>
+            <div class="form-group">
+              <label for="setPrPrefix">PR Number Prefix / Responsibility Center Code</label>
+              <input id="setPrPrefix" required placeholder="e.g. 1011-, 1071-, 8751-">
+              <small id="setPrPrefixHint" style="color:var(--muted); font-size:11px"></small>
+            </div>
+            <div class="form-group">
+              <label for="setFY">Active Fiscal Year</label>
+              <input id="setFY" required placeholder="e.g. 2026">
+            </div>
+            <div class="form-group">
+              <label for="setPrApp">PR Approving Officer</label>
+              <input id="setPrApp" required>
+            </div>
+            <div class="form-group">
+              <label for="setObrCert">OBR Certifying / Budget Officer</label>
+              <input id="setObrCert" required>
+            </div>
+            <div class="form-group">
+              <label for="setDvApp">DV Approving Officer (Treasurer)</label>
+              <input id="setDvApp" required>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Database Backup</span></div>
+        <p style="margin:0 0 12px; color:var(--muted)">
+          Creates a consistent SQLite snapshot safe for live WAL databases. Store copies on an external drive or cloud folder separate from the active server database.
+        </p>
+        <button id="btnDownloadBackup" class="btn-success">Download Database Backup (.db)</button>
       </div>
     </section>
 
@@ -293,7 +513,7 @@
       <div class="page-header">
         <h1>Audit Trail</h1>
         <div style="display:flex; gap:8px">
-          <button id="btnExportAudit" class="btn-secondary">Export CSV</button>
+          <button id="btnExportAudit" class="btn-secondary">Export Full CSV</button>
           <button id="btnRefreshAudit" class="btn-primary">Refresh</button>
         </div>
       </div>
@@ -311,10 +531,212 @@
         </div>
         <table>
           <thead>
-            <tr><th>Timestamp</th><th>Username</th><th>Action</th><th>Table</th><th>Record ID</th><th>Details</th></tr>
+            <tr><th>Timestamp</th><th>Username</th><th>Action</th><th>Table</th><th>Record ID</th><th>Details</th><th>IP</th></tr>
           </thead>
           <tbody id="auditBody"></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- USER GUIDE (ALL ROLES - ADHD-FRIENDLY) -->
+    <section id="tab-guide" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>User Guide</h1>
+        <span style="font-size:12px; color:var(--muted)">Quick, bite-sized steps — click any section below</span>
+      </div>
+
+      <div class="guide-pills">
+        <a class="guide-pill" href="#g-flow">1. Daily Flow</a>
+        <a class="guide-pill" href="#g-reports">2. Reports (PDF / Excel)</a>
+        <a class="guide-pill" href="#g-setup">3. First-Time Setup</a>
+        <a class="guide-pill" href="#g-rollover">4. Year-End & Backups</a>
+        <a class="guide-pill" href="#g-troubleshoot">5. Troubleshooting</a>
+      </div>
+
+      <!-- 1. DAILY FLOW -->
+      <div id="g-flow" class="card">
+        <div class="card-title"><span>1. Daily Workflow (3 Simple Steps)</span></div>
+        <div class="step-grid">
+          <div class="step-card">
+            <div class="step-num">Step 1 · Reserve</div>
+            <div class="step-title">Purchase Request (PR)</div>
+            <p class="step-desc">
+              Go to <strong>Purchase Requests → + New PR</strong>. Add line items & save.<br>
+              <em>Note:</em> PRs show under <strong>Unobligated</strong> and do <strong>not</strong> reduce your Available balance yet.
+            </p>
+          </div>
+          <div class="step-card step-2">
+            <div class="step-num">Step 2 · Obligate</div>
+            <div class="step-title">Obligation Request (OBR)</div>
+            <p class="step-desc">
+              Click <strong>To OBR</strong> on any PR (or click <strong>+ Direct OBR</strong> if no PR is needed).<br>
+              <em>Note:</em> This moves the amount to <strong>Obligated</strong> and deducts from <strong>Available</strong>.
+            </p>
+          </div>
+          <div class="step-card step-3">
+            <div class="step-num">Step 3 · Pay</div>
+            <div class="step-title">Disbursement Voucher (DV)</div>
+            <p class="step-desc">
+              Go to <strong>Obligation Requests → Create DV</strong>.<br>
+              Check No. & Check Date are optional — you can click <strong>Edit Check</strong> later when Treasury releases the check.
+            </p>
+          </div>
+        </div>
+        <div class="alert alert-info" style="margin-bottom:0">
+          <strong>Quick Shortcuts:</strong>
+          &nbsp;•&nbsp; Click any <strong>Account Name</strong> on the Dashboard to view its full <strong>Account Ledger</strong>.
+          &nbsp;•&nbsp; Light-blue rows = <strong>10% Contingency</strong> reserved.
+          &nbsp;•&nbsp; Made a typo? <strong>Edit / Cancel</strong> PRs, or ask Admin to <strong>Void</strong> an OBR/DV to restore balances.
+          &nbsp;•&nbsp; Need to move funds? Use <strong>Augmentations → + New Augmentation</strong>.
+        </div>
+      </div>
+
+      <!-- 2. OFFICIAL REPORTS -->
+      <div id="g-reports" class="card">
+        <div class="card-title"><span>2. Official Reports (2 Clicks)</span></div>
+        <table>
+          <thead>
+            <tr><th>Report</th><th>Where to Click</th><th>Output</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Monthly Report of Obligations (MRO)</strong></td>
+              <td>Dashboard → <strong>Monthly Report (MRO)</strong> → Pick Month</td>
+              <td>Plain Budget Office <strong>PDF</strong> or <strong>CSV (Excel)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Request for Augmentation</strong></td>
+              <td>Augmentations → <strong>Print / PDF</strong> <em>(edit Signatory Name anytime)</em></td>
+              <td>Official PGC <strong>PDF</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Budget Summary Report</strong></td>
+              <td>Dashboard → <strong>Print Summary</strong> or <strong>Export CSV</strong></td>
+              <td><strong>PDF</strong> or <strong>CSV</strong></td>
+            </tr>
+            <tr>
+              <td><strong>PR / OBR / DV Vouchers</strong></td>
+              <td>Click <strong>Print</strong> on any row</td>
+              <td><strong>PDF</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Audit Trail</strong> <em>(Admin)</em></td>
+              <td>Audit Trail → <strong>Export Full CSV</strong></td>
+              <td><strong>CSV</strong> (all rows)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin:10px 0 0; font-size:12px; color:var(--muted)">
+          Tip: When a printable report opens in a new tab, click <strong>Print / Save as PDF</strong> and pick <strong>Save as PDF</strong> as the destination.
+        </p>
+      </div>
+
+      <!-- 3. FIRST-TIME SETUP -->
+      <div id="g-setup" class="card">
+        <div class="card-title"><span>3. First-Time Office Setup (Admin 5-Minute Checklist)</span></div>
+        <ul class="chk-list">
+          <li><input type="checkbox"><span><strong>Change default password:</strong> Click your name in the bottom-left sidebar → <strong>Change Password</strong> right after signing in as <code>admin</code>.</span></li>
+          <li><input type="checkbox"><span><strong>Configure your office:</strong> Go to <strong>Settings &amp; Backup</strong> → set <strong>Office Full Name</strong>, <strong>Short Name</strong> (e.g. PESO, PBO, PEO), <strong>PR Prefix</strong> (e.g. <code>1011-</code>, <code>1071-</code>), and <strong>Signatories</strong> → click <strong>Save Settings</strong>.</span></li>
+          <li><input type="checkbox"><span><strong>Add staff accounts:</strong> Go to <strong>Users → + Add User</strong> (<code>Admin</code> = full access, <code>Encoder</code> = daily PR/OBR/DV, <code>Viewer</code> = read-only).</span></li>
+          <li><input type="checkbox"><span><strong>Add Budget Accounts:</strong> Go to <strong>Budget Accounts → + Add Budget Account</strong>, search from the built-in 511 COA list, enter Budget, and check <strong>10% Contingency</strong> if applicable.</span></li>
+        </ul>
+      </div>
+
+      <!-- 4. YEAR-END & BACKUPS -->
+      <div id="g-rollover" class="card">
+        <div class="card-title"><span>4. Year-End Rollover, Backups &amp; Office LAN</span></div>
+        <div class="grid-2">
+          <div>
+            <p style="margin:0 0 6px; font-weight:700">Year-End Rollover (Next January)</p>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; line-height:1.55; color:#334155">
+              <li>Go to <strong>Fiscal Years &amp; Rollover → ↻ Year-End Rollover Wizard</strong>.</li>
+              <li>Adjust next year's budgets (<strong>Bulk %</strong>, manual peso edits, or optional <strong>+ Carryover</strong>).</li>
+              <li>Old year becomes a <strong>Closed (Read-Only) Archive</strong>; new year starts fresh at <code>001</code>.</li>
+              <li>Switch between years anytime using the <strong>Fiscal Year dropdown</strong> at top-left.</li>
+            </ul>
+          </div>
+          <div>
+            <p style="margin:0 0 6px; font-weight:700">Weekly Backup &amp; Host PC</p>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; line-height:1.55; color:#334155">
+              <li><strong>Weekly Backup:</strong> Go to <strong>Settings &amp; Backup → Download Database Backup (.db)</strong> and save a copy to USB or OneDrive.</li>
+              <li><strong>Start for Office LAN:</strong> Double-click <code>autorun.bat</code> on the Host PC, share the green <code>http://&lt;IP&gt;:8080</code> link, then you can close the window.</li>
+              <li><strong>Stop Server:</strong> Double-click <code>stoprun.bat</code> on the Host PC.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. TROUBLESHOOTING -->
+      <div id="g-troubleshoot" class="card">
+        <div class="card-title"><span>5. Troubleshooting (Click Any Issue to Expand)</span></div>
+
+        <details class="faq">
+          <summary>Other PCs cannot open the http://&lt;IP&gt;:8080 link</summary>
+          <div class="faq-body">
+            1. Confirm both PCs are on the <strong>same office Wi-Fi or LAN</strong>.<br>
+            2. On the Host PC, double-click <code>autorun.bat</code> to confirm it is running and check if the IP changed.<br>
+            3. Allow <code>budget_monitor.exe</code> (or TCP port <code>8080</code>) in <strong>Windows Firewall</strong> on <strong>Private networks</strong>.
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>App stopped working after Host PC restarted or went to Sleep</summary>
+          <div class="faq-body">
+            • Double-click <code>autorun.bat</code> on the Host PC again.<br>
+            • Set the Host PC's Windows power plan to <strong>Sleep: Never</strong> (while plugged in).<br>
+            • <em>Auto-start on boot:</em> Press <code>Win + R</code> → type <code>shell:startup</code> → paste a shortcut to <code>autorun.bat</code> inside.
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>The IP link changed after a router reboot</summary>
+          <div class="faq-body">
+            • Double-click <code>autorun.bat</code> on the Host PC to safely see the new green <code>http://&lt;IP&gt;:8080</code> link.<br>
+            • <em>Permanent fix:</em> Ask IT/MISD to assign a <strong>Static IP</strong> to the Host PC so staff can bookmark one link permanently.
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>"File in use" when updating budget_monitor.exe or copying the .db file</summary>
+          <div class="faq-body">
+            • The server is still running silently in the background. Double-click <code>stoprun.bat</code> first, replace/copy the file, then run <code>autorun.bat</code>.<br>
+            • <em>For backups:</em> You don't need to stop the server — just click <strong>Download Database Backup (.db)</strong> in <strong>Settings &amp; Backup</strong>.
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>Can't add or edit PRs, OBRs, or Accounts (Yellow Read-Only banner)</summary>
+          <div class="faq-body">
+            • Check the <strong>Fiscal Year dropdown</strong> at the top-left of the sidebar.<br>
+            • <strong>Closed</strong> years are read-only archives. Switch to an <strong>Open</strong> year, or ask Admin to click <strong>Reopen</strong> under <strong>Fiscal Years &amp; Rollover</strong>.
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>Forgot password or kicked back to Login screen</summary>
+          <div class="faq-body">
+            • <strong>Forgot password:</strong> Ask your office Admin to open <strong>Users → Edit</strong> and enter a new password.<br>
+            • <strong>Kicked to login:</strong> Sessions automatically expire after <strong>8 hours of inactivity</strong> (or when the Host PC restarts). Sign back in — no saved data is lost.
+          </div>
+        </details>
+
+        <details class="faq">
+          <summary>Database conflict files (.db-wal) or Server won't start (Port 8080 / Logs)</summary>
+          <div class="faq-body">
+            • <strong>OneDrive warning:</strong> Never run the live database inside OneDrive. Run <code>stoprun.bat</code>, move the folder to <code>C:\BudgetMonitor\</code>, and run <code>autorun.bat</code>.<br>
+            • <strong>Startup errors:</strong> Open <code>server_error.log</code> or <code>server.log</code> in Notepad to see the exact message.
+          </div>
+        </details>
+      </div>
+
+      <div style="text-align:center; font-size:12px; color:var(--muted); margin:12px 0 4px; line-height:1.55">
+        <div>
+          Budget Monitoring System · Developed by
+          <a href="https://github.com/dddvdd" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:600; text-decoration:none">dddvdd3</a>
+        </div>
+        <div style="font-size:11px; margin-top:4px">
+          Provided free of charge &ldquo;AS IS&rdquo; without warranty of any kind. Users and host offices are solely responsible for verifying figures against official accounting records and maintaining regular database backups.
+        </div>
       </div>
     </section>
   </main>
@@ -325,38 +747,121 @@
   <div id="modalContent" class="modal"></div>
 </div>
 
+<!-- TOAST CONTAINER -->
+<div id="toastWrap" class="toast-wrap"></div>
+
 <script>
 const state = {
   token: localStorage.getItem('bm_token') || '',
   user: null,
+  settings: null,
+  fy: null,
+  fiscalYears: [],
+  activeTab: 'dashboard',
   coa: [],
   accounts: [],
   prs: [],
   obrs: [],
   dvs: [],
+  augmentations: [],
+  users: [],
 };
 
 const php = (n) => '₱' + Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const badgeClass = (s) => 'badge b-' + String(s || '').toLowerCase();
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const isAdmin = () => state.user?.role === 'Admin';
+const canWrite = () => (state.user?.role === 'Admin' || state.user?.role === 'Encoder') && !isClosedFY();
+const fyParam = () => (state.fy ? '?fy=' + encodeURIComponent(state.fy) : '');
+const currentFyInfo = () => state.fiscalYears.find(f => f.fiscal_year === state.fy) || null;
+const isClosedFY = () => currentFyInfo()?.status === 'Closed';
+
+function toast(msg, kind = 'info') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + kind;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+async function withSubmitting(form, fn) {
+  const btns = Array.from(form.querySelectorAll('button[type="submit"]'));
+  const orig = btns.map(b => b.textContent);
+  btns.forEach(b => { b.disabled = true; b.textContent = 'Saving...'; });
+  try {
+    return await fn();
+  } finally {
+    btns.forEach((b, i) => { b.disabled = false; b.textContent = orig[i]; });
+  }
+}
 
 async function api(path, opts = {}) {
   const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
   if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
   const res = await fetch(path, Object.assign({}, opts, { headers }));
-  if (res.status === 403 || res.status === 401) {
-    if (path !== '/api/auth/login') {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.error || 'Unauthorized');
+  if ((res.status === 403 || res.status === 401) && path !== '/api/auth/login') {
+    const data = await res.json().catch(() => ({}));
+    if (String(data.error || '').toLowerCase().includes('session')) {
+      localStorage.removeItem('bm_token');
+      state.token = '';
+      location.reload();
     }
+    throw new Error(data.error || 'Unauthorized');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }
 
-function showModal(html) {
-  document.getElementById('modalContent').innerHTML = html;
+// Fetch HTML reports or file downloads via Bearer header (no token in URL!)
+async function openAuthReport(path) {
+  try {
+    const res = await fetch(path, { headers: { Authorization: 'Bearer ' + state.token } });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to load report');
+    }
+    const html = await res.text();
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+async function downloadAuthFile(path, fallbackFilename) {
+  try {
+    const res = await fetch(path, { headers: { Authorization: 'Bearer ' + state.token } });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Download failed');
+    }
+    const disp = res.headers.get('Content-Disposition') || '';
+    const match = disp.match(/filename="([^"]+)"/);
+    const filename = match ? match[1] : fallbackFilename;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Downloaded ' + filename, 'success');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+function showModal(html, wide = false) {
+  const modal = document.getElementById('modalContent');
+  modal.classList.toggle('modal-wide', wide);
+  modal.innerHTML = html;
   document.getElementById('modalBackdrop').classList.remove('hidden');
 }
 function closeModal() {
@@ -372,34 +877,97 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const errEl = document.getElementById('loginError');
   errEl.classList.add('hidden');
-  try {
-    const data = await api('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        username: document.getElementById('loginUser').value,
-        password: document.getElementById('loginPass').value,
-      }),
-    });
-    state.token = data.token;
-    state.user = data.user;
-    localStorage.setItem('bm_token', state.token);
-    enterApp();
-  } catch (err) {
-    errEl.textContent = err.message;
-    errEl.classList.remove('hidden');
-  }
+  await withSubmitting(e.target, async () => {
+    try {
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: document.getElementById('loginUser').value,
+          password: document.getElementById('loginPass').value,
+        }),
+      });
+      state.token = data.token;
+      state.user = data.user;
+      localStorage.setItem('bm_token', state.token);
+      enterApp();
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.remove('hidden');
+    }
+  });
+});
+
+const userMenuEl = document.getElementById('userMenu');
+const userMenuTrigger = document.getElementById('userMenuTrigger');
+function closeUserMenu() {
+  userMenuEl.classList.add('hidden');
+  userMenuTrigger.setAttribute('aria-expanded', 'false');
+}
+userMenuTrigger.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isOpen = !userMenuEl.classList.contains('hidden');
+  userMenuEl.classList.toggle('hidden', isOpen);
+  userMenuTrigger.setAttribute('aria-expanded', String(!isOpen));
+});
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('userBox').contains(e.target)) closeUserMenu();
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async () => {
+  closeUserMenu();
   try { await api('/api/auth/logout', { method: 'POST' }); } catch (_) {}
   state.token = '';
   state.user = null;
   localStorage.removeItem('bm_token');
   document.getElementById('appView').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
+  document.getElementById('loginPass').value = '';
+});
+
+document.getElementById('changePwdBtn').addEventListener('click', () => {
+  closeUserMenu();
+  showModal(`
+    <div class="modal-header"><h3>Change Password</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="chgPwdForm">
+      <div class="form-group"><label>Current Password</label><input id="cpCurr" type="password" required></div>
+      <div class="form-group"><label>New Password (min 6 characters)</label><input id="cpNew" type="password" minlength="6" required></div>
+      <div class="form-group"><label>Confirm New Password</label><input id="cpConf" type="password" minlength="6" required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Update Password</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('chgPwdForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const np = document.getElementById('cpNew').value;
+    if (np !== document.getElementById('cpConf').value) {
+      toast('New passwords do not match', 'error');
+      return;
+    }
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/auth/change-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            current_password: document.getElementById('cpCurr').value,
+            new_password: np,
+          }),
+        });
+        toast('Password changed successfully', 'success');
+        closeModal();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
 });
 
 async function bootstrap() {
+  try {
+    const info = await fetch('/api/public/info').then(r => r.ok ? r.json() : null);
+    if (info?.office_name) {
+      document.getElementById('loginOfficeSub').textContent = info.office_name;
+    }
+  } catch (_) {}
   if (!state.token) return;
   try {
     state.user = await api('/api/auth/me');
@@ -410,15 +978,53 @@ async function bootstrap() {
   }
 }
 
-function enterApp() {
+function updateFyBanner() {
+  const info = currentFyInfo();
+  const banner = document.getElementById('closedFyBanner');
+  if (info && info.status === 'Closed') {
+    document.getElementById('closedFyText').textContent =
+      `Viewing Closed Fiscal Year ${info.fiscal_year} (Read-Only Archive). Switch to an Open year or reopen it to make changes.`;
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+  document.querySelectorAll('.writer-only').forEach(el => {
+    el.classList.toggle('hidden', !canWrite());
+  });
+}
+
+async function loadFiscalYears(selectYear = null) {
+  state.fiscalYears = await api('/api/fiscal-years');
+  const sel = document.getElementById('fySelector');
+  if (selectYear) {
+    state.fy = selectYear;
+  } else if (!state.fy || !state.fiscalYears.some(f => f.fiscal_year === state.fy)) {
+    const def = state.fiscalYears.find(f => f.is_default) || state.fiscalYears[0];
+    state.fy = def ? def.fiscal_year : null;
+  }
+  sel.innerHTML = state.fiscalYears.map(f =>
+    `<option value="${f.fiscal_year}" ${f.fiscal_year === state.fy ? 'selected' : ''}>FY ${f.fiscal_year} (${f.status})${f.is_default ? ' ★' : ''}</option>`
+  ).join('');
+  updateFyBanner();
+  renderFiscalYearsTable();
+}
+
+document.getElementById('fySelector').addEventListener('change', (e) => {
+  state.fy = parseInt(e.target.value, 10);
+  updateFyBanner();
+  switchTab(state.activeTab);
+});
+
+async function enterApp() {
   document.getElementById('loginView').classList.add('hidden');
   document.getElementById('appView').classList.remove('hidden');
   document.getElementById('userFullName').textContent = state.user.full_name;
   document.getElementById('userRole').textContent = state.user.role;
-  const isAdmin = state.user.role === 'Admin';
   document.querySelectorAll('.admin-only').forEach(el => {
-    el.classList.toggle('hidden', !isAdmin);
+    el.classList.toggle('hidden', !isAdmin());
   });
+  try { state.settings = await api('/api/settings'); } catch (_) {}
+  await loadFiscalYears();
   switchTab('dashboard');
 }
 
@@ -428,6 +1034,7 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 });
 
 function switchTab(tab) {
+  state.activeTab = tab;
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tab));
   if (tab === 'dashboard') loadDashboard();
@@ -436,31 +1043,42 @@ function switchTab(tab) {
   if (tab === 'obrs') loadOBRs();
   if (tab === 'dvs') loadDVs();
   if (tab === 'augmentations') loadAugmentations();
+  if (tab === 'fiscal-years') loadFiscalYears();
+  if (tab === 'users') loadUsers();
+  if (tab === 'settings') loadSettings();
   if (tab === 'audit') loadAudit();
 }
 
 // DASHBOARD
 async function loadDashboard() {
-  const d = await api('/api/dashboard');
+  const d = await api('/api/dashboard' + fyParam());
+  document.getElementById('dashFY').textContent = `FY ${d.fiscal_year} · ${d.fiscal_year_status}`;
   document.getElementById('kpiBudget').textContent = php(d.total_budget);
   document.getElementById('kpiUnobligated').textContent = php(d.total_unobligated);
   document.getElementById('kpiObligated').textContent = php(d.total_obligated);
   document.getElementById('kpiAvailable').textContent = php(d.total_available);
   document.getElementById('kpiCounts').textContent = `${d.pr_count} / ${d.obr_count} / ${d.dv_count}`;
   document.getElementById('dashUpdated').textContent = 'Updated: ' + d.updated_at;
-  document.getElementById('dashAccountsBody').innerHTML = d.accounts.map(a => `
-    <tr class="${a.contingency ? 'row-contingency' : ''}">
-      <td>
-        <div><strong>${esc(a.account_name)}</strong></div>
-        <div style="font-size:11px; color:var(--muted)"><code>${esc(a.account_code)}</code>${a.contingency ? ' · 10% Contingency' : ''}</div>
-      </td>
-      <td class="num">${php(a.budget)}</td>
-      <td class="num">${php(a.unobligated)}</td>
-      <td class="num">${php(a.obligated)}</td>
-      <td class="num"><strong>${php(a.available)}</strong></td>
-      <td><span class="${badgeClass(a.status)}">${esc(a.status)}</span></td>
-    </tr>
-  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No budget accounts yet.</td></tr>';
+  document.getElementById('dashAccountsBody').innerHTML = d.accounts.map(a => {
+    const pct = a.base_available > 0 ? Math.min(100, Math.max(0, (a.obligated / a.base_available) * 100)) : 100;
+    const utilCls = pct >= 95 || a.available <= 0 ? 'util-crit' : pct >= 80 ? 'util-warn' : 'util-ok';
+    return `
+      <tr class="${a.contingency ? 'row-contingency' : ''}">
+        <td>
+          <div><button class="link-btn" onclick="openAccountLedger(${a.account_id})">${esc(a.account_name)}</button></div>
+          <div style="font-size:11px; color:var(--muted)">
+            <code>${esc(a.account_code)}</code>${a.category ? ' · ' + esc(a.category) : ''}${a.contingency ? ' · 10% Contingency' : ''} · ${pct.toFixed(1)}% obligated
+          </div>
+          <div class="util-bar"><div class="util-fill ${utilCls}" style="width:${pct.toFixed(1)}%"></div></div>
+        </td>
+        <td class="num">${php(a.budget)}</td>
+        <td class="num">${php(a.unobligated)}</td>
+        <td class="num">${php(a.obligated)}</td>
+        <td class="num"><strong>${php(a.available)}</strong></td>
+        <td><span class="${badgeClass(a.status)}">${esc(a.status)}</span></td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No budget accounts yet.</td></tr>';
   document.getElementById('dashRecentBody').innerHTML = (d.recent_activities || []).map(r => `
     <tr>
       <td style="white-space:nowrap">${esc(r.timestamp)}</td>
@@ -472,35 +1090,129 @@ async function loadDashboard() {
   `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">No recent activity.</td></tr>';
 }
 document.getElementById('btnRefreshDash').addEventListener('click', loadDashboard);
-document.getElementById('btnPrintSummary').addEventListener('click', () => {
-  window.open('/api/reports/budget-summary?token=' + encodeURIComponent(state.token), '_blank');
+document.getElementById('btnMonthlyReport').addEventListener('click', () => {
+  const months = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+  ];
+  const curMonth = new Date().getMonth() + 1;
+  const opts = months.map((m, i) => `<option value="${i + 1}" ${i + 1 === curMonth ? 'selected' : ''}>${m}</option>`).join('');
+  showModal(`
+    <div class="modal-header">
+      <h3>Monthly Report of Obligations (MRO) — FY ${state.fy || ''}</h3>
+      <button class="btn-secondary btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p style="margin:0 0 12px; color:var(--muted); font-size:13px">
+      Generates the plain Budget Office format (Allotment Released, Obligations Previous / This Month / Total to Date, Balance of Allotment, Earmarked PR, Balance Net of PR).
+    </p>
+    <div class="form-group">
+      <label for="mroMonth">Reporting Month</label>
+      <select id="mroMonth">${opts}</select>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button type="button" id="btnMroCsv" class="btn-secondary">Download CSV (Excel)</button>
+      <button type="button" id="btnMroPdf" class="btn-primary">Open Print / Save as PDF</button>
+    </div>
+  `);
+  const buildQs = () => {
+    const m = document.getElementById('mroMonth').value;
+    const p = new URLSearchParams();
+    if (state.fy) p.set('fy', state.fy);
+    p.set('month', m);
+    return { qs: '?' + p.toString(), m: String(m).padStart(2, '0') };
+  };
+  document.getElementById('btnMroPdf').addEventListener('click', () => {
+    const { qs } = buildQs();
+    openAuthReport('/api/reports/monthly-obligations' + qs);
+    closeModal();
+  });
+  document.getElementById('btnMroCsv').addEventListener('click', () => {
+    const { qs, m } = buildQs();
+    downloadAuthFile('/api/exports/monthly-obligations' + qs, `Monthly_Report_of_Obligations_${state.fy || ''}-${m}.csv`);
+    closeModal();
+  });
 });
+document.getElementById('btnPrintSummary').addEventListener('click', () => openAuthReport('/api/reports/budget-summary' + fyParam()));
+document.getElementById('btnExportSummary').addEventListener('click', () => downloadAuthFile('/api/exports/budget-summary' + fyParam(), `BudgetSummary_FY${state.fy || ''}.csv`));
 document.getElementById('btnRecalc').addEventListener('click', async () => {
-  const res = await api('/api/accounts/recalculate', { method: 'POST' });
-  alert(`Recalculated ${res.recalculated} account(s).`);
-  loadDashboard();
+  try {
+    const res = await api('/api/accounts/recalculate' + fyParam(), { method: 'POST' });
+    toast(`Recalculated ${res.recalculated} account(s) for FY ${res.fiscal_year}.`, 'success');
+    loadDashboard();
+  } catch (err) { toast(err.message, 'error'); }
 });
 
+window.openAccountLedger = async (accountId) => {
+  try {
+    const data = await api('/api/accounts/' + accountId + '/ledger');
+    const a = data.account;
+    const rows = data.entries.map(e => `
+      <tr class="${e.status === 'Cancelled' ? 'row-cancelled' : ''}">
+        <td style="white-space:nowrap">${esc(e.date)}</td>
+        <td><span class="badge b-served">${esc(e.kind)}</span></td>
+        <td><code>${esc(e.reference)}</code></td>
+        <td>${esc(e.particulars)}</td>
+        <td class="num"><strong>${php(e.amount)}</strong></td>
+        <td><span class="${badgeClass(e.status)}">${esc(e.status)}</span></td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No transactions recorded for this account yet.</td></tr>';
+
+    showModal(`
+      <div class="modal-header">
+        <h3>Account Ledger — ${esc(a.account_name)}</h3>
+        <button class="btn-secondary btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:14px">
+        <div class="kpi"><div class="k-label">Budget (${esc(a.account_code)})</div><div class="k-val" style="font-size:16px">${php(a.budget)}</div></div>
+        <div class="kpi"><div class="k-label">Obligated / Unobligated</div><div class="k-val" style="font-size:16px">${php(a.obligated)} / ${php(a.unobligated)}</div></div>
+        <div class="kpi"><div class="k-label">Available ${a.contingency ? '(90% base)' : ''}</div><div class="k-val" style="font-size:16px; color:var(--success)">${php(a.available)}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Particulars</th><th class="num">Amount</th><th>Status</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="modal-actions"><button type="button" class="btn-secondary" onclick="closeModal()">Close</button></div>
+    `);
+  } catch (err) { toast(err.message, 'error'); }
+};
+
 // ACCOUNTS
-async function loadAccounts() {
-  const [accs, coa] = await Promise.all([api('/api/accounts'), api('/api/coa')]);
-  state.accounts = accs;
-  state.coa = coa;
-  document.getElementById('accountsBody').innerHTML = accs.map(a => `
-    <tr>
+function renderAccounts() {
+  const q = (document.getElementById('searchAcc').value || '').trim().toLowerCase();
+  const st = document.getElementById('filterAccStatus').value;
+  const filtered = state.accounts.filter(a => {
+    if (st && a.status !== st) return false;
+    if (!q) return true;
+    return a.account_code.toLowerCase().includes(q)
+      || a.account_name.toLowerCase().includes(q)
+      || (a.category || '').toLowerCase().includes(q);
+  });
+  document.getElementById('accountsBody').innerHTML = filtered.map(a => `
+    <tr class="${a.contingency ? 'row-contingency' : ''}">
       <td><code>${esc(a.account_code)}</code></td>
       <td>${esc(a.account_name)}</td>
+      <td>${esc(a.category || '—')}</td>
       <td class="num">${php(a.budget)}</td>
       <td>${a.contingency ? 'Yes (10%)' : 'No'}</td>
-      <td class="num">${php(a.available)}</td>
+      <td class="num"><strong>${php(a.available)}</strong></td>
       <td><span class="${badgeClass(a.status)}">${esc(a.status)}</span></td>
       <td style="white-space:nowrap">
+        <button class="btn-secondary btn-sm" onclick="openAccountLedger(${a.account_id})">Ledger</button>
         <button class="btn-secondary btn-sm" onclick="openEditAccount(${a.account_id})">Edit</button>
         <button class="btn-danger btn-sm" onclick="deleteAccount(${a.account_id}, '${esc(a.account_code)}')">Delete</button>
       </td>
     </tr>
-  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No accounts yet.</td></tr>';
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">No matching accounts.</td></tr>';
 }
+async function loadAccounts() {
+  const [accs, coa] = await Promise.all([api('/api/accounts' + fyParam()), api('/api/coa')]);
+  state.accounts = accs;
+  state.coa = coa;
+  renderAccounts();
+}
+document.getElementById('searchAcc').addEventListener('input', renderAccounts);
+document.getElementById('filterAccStatus').addEventListener('change', renderAccounts);
 
 document.getElementById('btnAddCOA').addEventListener('click', () => {
   showModal(`
@@ -517,18 +1229,21 @@ document.getElementById('btnAddCOA').addEventListener('click', () => {
   `);
   document.getElementById('coaForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try {
-      await api('/api/coa', {
-        method: 'POST',
-        body: JSON.stringify({
-          account_code: document.getElementById('coaCode').value,
-          account_name: document.getElementById('coaName').value,
-          category: document.getElementById('coaCat').value || null,
-        }),
-      });
-      closeModal();
-      loadAccounts();
-    } catch (err) { alert(err.message); }
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/coa', {
+          method: 'POST',
+          body: JSON.stringify({
+            account_code: document.getElementById('coaCode').value,
+            account_name: document.getElementById('coaName').value,
+            category: document.getElementById('coaCat').value || null,
+          }),
+        });
+        toast('Chart of Account added', 'success');
+        closeModal();
+        loadAccounts();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 });
 
@@ -568,7 +1283,6 @@ document.getElementById('btnAddAccount').addEventListener('click', async () => {
 
   const renderFilteredOptions = (rawQuery) => {
     const q = rawQuery.trim().toLowerCase();
-    // If user picked a datalist suggestion ("CODE — Name"), extract the code part too
     const codeHint = q.includes('—') ? q.split('—')[0].trim() : q;
     const filtered = !q
       ? state.coa
@@ -596,21 +1310,24 @@ document.getElementById('btnAddAccount').addEventListener('click', async () => {
   document.getElementById('addAccForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!selectEl.value) {
-      alert('Please select a valid Chart of Accounts entry.');
+      toast('Please select a valid Chart of Accounts entry.', 'error');
       return;
     }
-    try {
-      await api('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({
-          account_code: selectEl.value,
-          budget: parseFloat(document.getElementById('accBudget').value),
-          contingency: document.getElementById('accCont').checked,
-        }),
-      });
-      closeModal();
-      loadAccounts();
-    } catch (err) { alert(err.message); }
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/accounts' + fyParam(), {
+          method: 'POST',
+          body: JSON.stringify({
+            account_code: selectEl.value,
+            budget: parseFloat(document.getElementById('accBudget').value),
+            contingency: document.getElementById('accCont').checked,
+          }),
+        });
+        toast('Budget account created', 'success');
+        closeModal();
+        loadAccounts();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 });
 
@@ -621,7 +1338,11 @@ window.openEditAccount = (id) => {
     <div class="modal-header"><h3>Edit Account</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
     <form id="editAccForm">
       <div class="grid-2">
-        <div class="form-group"><label>Account Code</label><input id="edCode" value="${esc(a.account_code)}" required></div>
+        <div class="form-group">
+          <label>Account Code</label>
+          <input id="edCode" value="${esc(a.account_code)}" required>
+          <small style="color:var(--muted); font-size:11px">Cannot be changed if PRs, OBRs, or Augmentations reference it.</small>
+        </div>
         <div class="form-group"><label>Account Name</label><input id="edName" value="${esc(a.account_name)}" required></div>
         <div class="form-group"><label>Budget</label><input id="edBudget" type="number" step="0.01" min="0.01" value="${a.budget}" required></div>
         <div class="form-group"><label>Status</label>
@@ -632,6 +1353,10 @@ window.openEditAccount = (id) => {
         <input id="edCont" type="checkbox" style="width:auto" ${a.contingency?'checked':''}>
         <label for="edCont" style="margin:0">Reserve 10% Contingency</label>
       </div>
+      <div class="form-group">
+        <label>Budget Adjustment Reason (optional — logged to Audit Trail)</label>
+        <input id="edReason" placeholder="e.g. Supplemental Budget #1 / Ordinance revision">
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
         <button type="submit" class="btn-primary">Save Changes</button>
@@ -640,20 +1365,24 @@ window.openEditAccount = (id) => {
   `);
   document.getElementById('editAccForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try {
-      await api('/api/accounts/' + id, {
-        method: 'PUT',
-        body: JSON.stringify({
-          account_code: document.getElementById('edCode').value,
-          account_name: document.getElementById('edName').value,
-          budget: parseFloat(document.getElementById('edBudget').value),
-          contingency: document.getElementById('edCont').checked,
-          status: document.getElementById('edStatus').value,
-        }),
-      });
-      closeModal();
-      loadAccounts();
-    } catch (err) { alert(err.message); }
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/accounts/' + id, {
+          method: 'PUT',
+          body: JSON.stringify({
+            account_code: document.getElementById('edCode').value,
+            account_name: document.getElementById('edName').value,
+            budget: parseFloat(document.getElementById('edBudget').value),
+            contingency: document.getElementById('edCont').checked,
+            status: document.getElementById('edStatus').value,
+            adjustment_reason: document.getElementById('edReason').value || null,
+          }),
+        });
+        toast('Account updated', 'success');
+        closeModal();
+        loadAccounts();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 };
 
@@ -661,38 +1390,63 @@ window.deleteAccount = async (id, code) => {
   if (!confirm(`Delete budget account ${code}? This cannot be undone.`)) return;
   try {
     await api('/api/accounts/' + id, { method: 'DELETE' });
+    toast('Account deleted', 'success');
     loadAccounts();
-  } catch (err) { alert(err.message); }
+  } catch (err) { toast(err.message, 'error'); }
 };
 
 // PURCHASE REQUESTS
+function renderPRs() {
+  const q = (document.getElementById('searchPR').value || '').trim().toLowerCase();
+  const st = document.getElementById('filterPRStatus').value;
+  const writable = canWrite();
+  const filtered = state.prs.filter(p => {
+    if (st && p.status !== st) return false;
+    if (!q) return true;
+    return p.pr_number.toLowerCase().includes(q)
+      || p.payee.toLowerCase().includes(q)
+      || p.account_code.toLowerCase().includes(q)
+      || p.purpose.toLowerCase().includes(q);
+  });
+  document.getElementById('prsBody').innerHTML = filtered.map(p => {
+    const editable = writable && p.status !== 'Served' && p.status !== 'Cancelled';
+    const deletable = writable && (p.status === 'Draft' || p.status === 'Cancelled');
+    return `
+      <tr class="${p.status === 'Cancelled' ? 'row-cancelled' : ''}">
+        <td><code>${esc(p.pr_number)}</code></td>
+        <td>${esc(p.pr_date)}</td>
+        <td>${esc(p.department)}</td>
+        <td><code>${esc(p.account_code)}</code></td>
+        <td>${esc(p.payee)}</td>
+        <td class="num">${p.item_count}</td>
+        <td class="num"><strong>${php(p.total_amount)}</strong></td>
+        <td>
+          <span class="${badgeClass(p.status)}" title="${esc(p.cancel_reason || '')}">${esc(p.status)}</span>
+        </td>
+        <td style="white-space:nowrap">
+          <button class="btn-secondary btn-sm" onclick="openReport('pr', ${p.pr_id})">Print</button>
+          ${editable ? `<button class="btn-secondary btn-sm" onclick="openPRModal(${p.pr_id})">Edit</button>` : ''}
+          ${editable ? `<button class="btn-success btn-sm" onclick="openConvertOBR(${p.pr_id})">To OBR</button>` : ''}
+          ${editable ? `<button class="btn-warning btn-sm" onclick="openCancelPR(${p.pr_id})">Cancel</button>` : ''}
+          ${deletable ? `<button class="btn-danger btn-sm" onclick="deletePR(${p.pr_id}, '${esc(p.pr_number)}')">Del</button>` : ''}
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">No matching Purchase Requests.</td></tr>';
+}
 async function loadPRs() {
-  const [prs, accs] = await Promise.all([api('/api/prs'), api('/api/accounts')]);
+  const [prs, accs] = await Promise.all([api('/api/prs' + fyParam()), api('/api/accounts' + fyParam())]);
   state.prs = prs;
   state.accounts = accs;
-  document.getElementById('prsBody').innerHTML = prs.map(p => `
-    <tr>
-      <td><code>${esc(p.pr_number)}</code></td>
-      <td>${esc(p.pr_date)}</td>
-      <td>${esc(p.department)}</td>
-      <td><code>${esc(p.account_code)}</code></td>
-      <td>${esc(p.payee)}</td>
-      <td class="num">${p.item_count}</td>
-      <td class="num"><strong>${php(p.total_amount)}</strong></td>
-      <td><span class="${badgeClass(p.status)}">${esc(p.status)}</span></td>
-      <td style="white-space:nowrap">
-        <button class="btn-secondary btn-sm" onclick="openReport('pr', ${p.pr_id})">Print</button>
-        ${p.status !== 'Served' ? `<button class="btn-secondary btn-sm" onclick="openPRModal(${p.pr_id})">Edit</button>` : ''}
-        ${p.status !== 'Served' ? `<button class="btn-success btn-sm" onclick="openConvertOBR(${p.pr_id})">Convert to OBR</button>` : ''}
-      </td>
-    </tr>
-  `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">No Purchase Requests yet.</td></tr>';
+  renderPRs();
 }
-
+document.getElementById('searchPR').addEventListener('input', renderPRs);
+document.getElementById('filterPRStatus').addEventListener('change', renderPRs);
 document.getElementById('btnNewPR').addEventListener('click', () => openPRModal(null));
+document.getElementById('btnExportPRs').addEventListener('click', () => downloadAuthFile('/api/exports/prs' + fyParam(), `PurchaseRequests_FY${state.fy || ''}.csv`));
 
 window.openPRModal = async (prId) => {
-  if (!state.accounts.length) state.accounts = await api('/api/accounts');
+  state.accounts = await api('/api/accounts' + fyParam());
   const pr = prId ? await api('/api/prs/' + prId) : null;
   const items = pr?.items?.length ? pr.items : [{ unit: 'pcs', description: '', quantity: 1, unit_cost: 0 }];
   const accOpts = state.accounts.map(a => `<option value="${esc(a.account_code)}" ${pr?.account_code===a.account_code?'selected':''}>${esc(a.account_code)} — ${esc(a.account_name)} (Avail: ${php(a.available)})</option>`).join('');
@@ -700,9 +1454,12 @@ window.openPRModal = async (prId) => {
   showModal(`
     <div class="modal-header"><h3>${pr ? 'Edit PR ' + esc(pr.pr_number) : 'New Purchase Request'}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
     <form id="prForm">
-      <div class="grid-2">
-        <div class="form-group"><label>Department / Office</label><input id="prDept" value="${esc(pr?.department || 'PESO')}" required></div>
+      <div class="grid-3">
+        <div class="form-group"><label>PR Date</label><input id="prDate" type="date" value="${esc(pr?.pr_date || todayISO())}" required></div>
+        <div class="form-group"><label>Department / Office</label><input id="prDept" value="${esc(pr?.department || state.settings?.department_short || '')}" required></div>
         <div class="form-group"><label>Fund Source</label><input id="prFund" value="${esc(pr?.fund_source || 'General Fund')}" required></div>
+      </div>
+      <div class="grid-2">
         <div class="form-group"><label>Account Code</label><select id="prAcc">${accOpts}</select></div>
         <div class="form-group"><label>AIP Code</label><input id="prAip" value="${esc(pr?.aip_code || '')}"></div>
         <div class="form-group"><label>Payee</label><input id="prPayee" value="${esc(pr?.payee || '')}" required></div>
@@ -764,6 +1521,7 @@ window.openPRModal = async (prId) => {
   document.getElementById('prForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
+      pr_date: document.getElementById('prDate').value || null,
       department: document.getElementById('prDept').value,
       fund_source: document.getElementById('prFund').value,
       account_code: document.getElementById('prAcc').value,
@@ -778,13 +1536,55 @@ window.openPRModal = async (prId) => {
         unit_cost: parseFloat(tr.querySelector('.it-cost').value),
       })),
     };
-    try {
-      if (prId) await api('/api/prs/' + prId, { method: 'PUT', body: JSON.stringify(payload) });
-      else await api('/api/prs', { method: 'POST', body: JSON.stringify(payload) });
-      closeModal();
-      loadPRs();
-    } catch (err) { alert(err.message); }
+    await withSubmitting(e.target, async () => {
+      try {
+        if (prId) await api('/api/prs/' + prId, { method: 'PUT', body: JSON.stringify(payload) });
+        else await api('/api/prs' + fyParam(), { method: 'POST', body: JSON.stringify(payload) });
+        toast(prId ? 'PR updated' : 'PR created', 'success');
+        closeModal();
+        loadPRs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
+};
+
+window.openCancelPR = (prId) => {
+  const pr = state.prs.find(p => p.pr_id === prId);
+  if (!pr) return;
+  showModal(`
+    <div class="modal-header"><h3>Cancel PR ${esc(pr.pr_number)}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="cancelPrForm">
+      <p>Cancelling this PR removes its <strong>${php(pr.total_amount)}</strong> reservation from Unobligated totals.</p>
+      <div class="form-group"><label>Cancellation Reason</label><textarea id="cancelPrReason" rows="2" required placeholder="State why this PR is being cancelled..."></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Back</button>
+        <button type="submit" class="btn-danger">Cancel PR</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('cancelPrForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/prs/' + prId + '/cancel', {
+          method: 'POST',
+          body: JSON.stringify({ reason: document.getElementById('cancelPrReason').value }),
+        });
+        toast('PR ' + pr.pr_number + ' cancelled', 'success');
+        closeModal();
+        loadPRs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+};
+
+window.deletePR = async (prId, prNumber) => {
+  if (!confirm(`Permanently delete PR ${prNumber}?`)) return;
+  try {
+    await api('/api/prs/' + prId, { method: 'DELETE' });
+    toast('PR deleted', 'success');
+    loadPRs();
+  } catch (err) { toast(err.message, 'error'); }
 };
 
 window.openConvertOBR = (prId) => {
@@ -794,7 +1594,10 @@ window.openConvertOBR = (prId) => {
     <div class="modal-header"><h3>Convert PR ${esc(pr.pr_number)} to OBR</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
     <form id="obrForm">
       <p>Payee: <strong>${esc(pr.payee)}</strong> | Account: <code>${esc(pr.account_code)}</code></p>
-      <div class="form-group"><label>OBR Amount (PHP)</label><input id="obrAmt" type="number" step="0.01" min="0.01" value="${pr.total_amount}" required></div>
+      <div class="grid-2">
+        <div class="form-group"><label>OBR Date</label><input id="obrDate" type="date" value="${todayISO()}" required></div>
+        <div class="form-group"><label>OBR Amount (PHP)</label><input id="obrAmt" type="number" step="0.01" min="0.01" value="${pr.total_amount}" required></div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
         <button type="submit" class="btn-success">Create OBR</button>
@@ -804,49 +1607,110 @@ window.openConvertOBR = (prId) => {
   document.getElementById('obrForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const amount = parseFloat(document.getElementById('obrAmt').value);
-    try {
-      let res = await api('/api/obrs/convert', { method: 'POST', body: JSON.stringify({ pr_id: prId, amount, force_over_budget: false }) });
-      if (res.outcome === 'BudgetWarning') {
-        if (!confirm(res.message)) return;
-        res = await api('/api/obrs/convert', { method: 'POST', body: JSON.stringify({ pr_id: prId, amount, force_over_budget: true }) });
-      }
-      alert('OBR ' + res.obr.obr_number + ' created successfully!');
-      closeModal();
-      loadPRs();
-    } catch (err) { alert(err.message); }
+    const obr_date = document.getElementById('obrDate').value || null;
+    await withSubmitting(e.target, async () => {
+      try {
+        let res = await api('/api/obrs/convert', { method: 'POST', body: JSON.stringify({ pr_id: prId, amount, obr_date, force_over_budget: false }) });
+        if (res.outcome === 'BudgetWarning') {
+          if (!confirm(res.message)) return;
+          res = await api('/api/obrs/convert', { method: 'POST', body: JSON.stringify({ pr_id: prId, amount, obr_date, force_over_budget: true }) });
+        }
+        toast('OBR ' + res.obr.obr_number + ' created!', 'success');
+        closeModal();
+        loadPRs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 };
 
 // OBRs
-async function loadOBRs() {
-  state.obrs = await api('/api/obrs');
-  document.getElementById('obrsBody').innerHTML = state.obrs.map(o => `
-    <tr>
+function renderOBRs() {
+  const q = (document.getElementById('searchOBR').value || '').trim().toLowerCase();
+  const st = document.getElementById('filterOBRStatus').value;
+  const writable = canWrite();
+  const admin = isAdmin();
+  const filtered = state.obrs.filter(o => {
+    if (st && o.status !== st) return false;
+    if (!q) return true;
+    return o.obr_number.toLowerCase().includes(q)
+      || (o.pr_number || 'direct').toLowerCase().includes(q)
+      || o.payee.toLowerCase().includes(q)
+      || o.account_code.toLowerCase().includes(q)
+      || o.purpose.toLowerCase().includes(q);
+  });
+  document.getElementById('obrsBody').innerHTML = filtered.map(o => `
+    <tr class="${o.status === 'Cancelled' ? 'row-cancelled' : ''}">
       <td><code>${esc(o.obr_number)}</code></td>
       <td>${esc(o.obr_date)}</td>
       <td><code>${esc(o.pr_number || 'Direct')}</code></td>
       <td><code>${esc(o.account_code)}</code></td>
       <td>${esc(o.payee)}</td>
       <td class="num"><strong>${php(o.amount)}</strong></td>
-      <td><span class="${badgeClass(o.status)}">${esc(o.status)}</span></td>
+      <td><span class="${badgeClass(o.status)}" title="${esc(o.cancel_reason || '')}">${esc(o.status)}</span></td>
       <td style="white-space:nowrap">
         <button class="btn-secondary btn-sm" onclick="openReport('obr', ${o.obr_id})">Print</button>
-        ${o.status !== 'Paid' ? `<button class="btn-primary btn-sm" onclick="openCreateDV(${o.obr_id})">Create DV</button>` : ''}
+        ${writable && o.status === 'Approved' ? `<button class="btn-primary btn-sm" onclick="openCreateDV(${o.obr_id})">Create DV</button>` : ''}
+        ${admin && o.status === 'Approved' ? `<button class="btn-danger btn-sm" onclick="openCancelOBR(${o.obr_id})">Void</button>` : ''}
       </td>
     </tr>
-  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">No Obligation Requests yet.</td></tr>';
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">No matching Obligation Requests.</td></tr>';
 }
+async function loadOBRs() {
+  state.obrs = await api('/api/obrs' + fyParam());
+  renderOBRs();
+}
+document.getElementById('searchOBR').addEventListener('input', renderOBRs);
+document.getElementById('filterOBRStatus').addEventListener('change', renderOBRs);
+document.getElementById('btnExportOBRs').addEventListener('click', () => downloadAuthFile('/api/exports/obrs' + fyParam(), `ObligationRequests_FY${state.fy || ''}.csv`));
+
+window.openCancelOBR = (obrId) => {
+  const o = state.obrs.find(x => x.obr_id === obrId);
+  if (!o) return;
+  showModal(`
+    <div class="modal-header"><h3>Void / Cancel OBR ${esc(o.obr_number)}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="cancelObrForm">
+      <p>Voiding this OBR will restore <strong>${php(o.amount)}</strong> back to account <code>${esc(o.account_code)}</code>.</p>
+      <div class="form-group"><label>Reason for Void / Cancellation</label><textarea id="cancelObrReason" rows="2" required placeholder="State reason for audit trail..."></textarea></div>
+      ${o.pr_id ? `<div class="form-group" style="display:flex; align-items:center; gap:8px">
+        <input id="reopenPrChk" type="checkbox" checked style="width:auto">
+        <label for="reopenPrChk" style="margin:0">Reopen linked PR (${esc(o.pr_number)}) back to Approved</label>
+      </div>` : ''}
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Back</button>
+        <button type="submit" class="btn-danger">Void OBR</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('cancelObrForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/obrs/' + obrId + '/cancel', {
+          method: 'POST',
+          body: JSON.stringify({
+            reason: document.getElementById('cancelObrReason').value,
+            reopen_pr: document.getElementById('reopenPrChk') ? document.getElementById('reopenPrChk').checked : false,
+          }),
+        });
+        toast('OBR ' + o.obr_number + ' voided & balance restored', 'success');
+        closeModal();
+        loadOBRs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+};
 
 window.openCreateDV = (obrId) => {
   const o = state.obrs.find(x => x.obr_id === obrId);
   if (!o) return;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   showModal(`
     <div class="modal-header"><h3>Create DV for ${esc(o.obr_number)}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
     <form id="dvForm">
       <p>Payee: <strong>${esc(o.payee)}</strong> | Amount: <strong>${php(o.amount)}</strong></p>
-      <div class="grid-2">
-        <div class="form-group"><label>Check Number</label><input id="dvCheckNo" placeholder="e.g. CHK-001234"></div>
+      <div class="grid-3">
+        <div class="form-group"><label>DV Date</label><input id="dvDate" type="date" value="${today}" required></div>
+        <div class="form-group"><label>Check Number</label><input id="dvCheckNo" placeholder="Optional — can add later"></div>
         <div class="form-group"><label>Check Date</label><input id="dvCheckDate" type="date" value="${today}"></div>
       </div>
       <div class="modal-actions">
@@ -857,27 +1721,41 @@ window.openCreateDV = (obrId) => {
   `);
   document.getElementById('dvForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try {
-      const dv = await api('/api/dvs', {
-        method: 'POST',
-        body: JSON.stringify({
-          obr_id: obrId,
-          check_no: document.getElementById('dvCheckNo').value || null,
-          check_date: document.getElementById('dvCheckDate').value || null,
-        }),
-      });
-      alert('DV ' + dv.dv_number + ' created successfully!');
-      closeModal();
-      loadOBRs();
-    } catch (err) { alert(err.message); }
+    await withSubmitting(e.target, async () => {
+      try {
+        const dv = await api('/api/dvs', {
+          method: 'POST',
+          body: JSON.stringify({
+            obr_id: obrId,
+            dv_date: document.getElementById('dvDate').value || null,
+            check_no: document.getElementById('dvCheckNo').value || null,
+            check_date: document.getElementById('dvCheckDate').value || null,
+          }),
+        });
+        toast('DV ' + dv.dv_number + ' created!', 'success');
+        closeModal();
+        loadOBRs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 };
 
 // DVs
-async function loadDVs() {
-  state.dvs = await api('/api/dvs');
-  document.getElementById('dvsBody').innerHTML = state.dvs.map(d => `
-    <tr>
+function renderDVs() {
+  const q = (document.getElementById('searchDV').value || '').trim().toLowerCase();
+  const st = document.getElementById('filterDVStatus').value;
+  const writable = canWrite();
+  const admin = isAdmin();
+  const filtered = state.dvs.filter(d => {
+    if (st && d.status !== st) return false;
+    if (!q) return true;
+    return d.dv_number.toLowerCase().includes(q)
+      || d.obr_number.toLowerCase().includes(q)
+      || d.payee.toLowerCase().includes(q)
+      || (d.check_no || '').toLowerCase().includes(q);
+  });
+  document.getElementById('dvsBody').innerHTML = filtered.map(d => `
+    <tr class="${d.status === 'Cancelled' ? 'row-cancelled' : ''}">
       <td><code>${esc(d.dv_number)}</code></td>
       <td>${esc(d.dv_date)}</td>
       <td><code>${esc(d.obr_number)}</code></td>
@@ -885,22 +1763,102 @@ async function loadDVs() {
       <td>${esc(d.check_no || '—')}</td>
       <td>${esc(d.check_date || '—')}</td>
       <td class="num"><strong>${php(d.amount)}</strong></td>
-      <td><span class="${badgeClass(d.status)}">${esc(d.status)}</span></td>
-      <td><button class="btn-secondary btn-sm" onclick="openReport('dv', ${d.dv_id})">Print</button></td>
+      <td><span class="${badgeClass(d.status)}" title="${esc(d.cancel_reason || '')}">${esc(d.status)}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn-secondary btn-sm" onclick="openReport('dv', ${d.dv_id})">Print</button>
+        ${writable && d.status !== 'Cancelled' ? `<button class="btn-secondary btn-sm" onclick="openEditDV(${d.dv_id})">Edit Check</button>` : ''}
+        ${admin && d.status !== 'Cancelled' ? `<button class="btn-danger btn-sm" onclick="openCancelDV(${d.dv_id})">Void</button>` : ''}
+      </td>
     </tr>
-  `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">No Disbursement Vouchers yet.</td></tr>';
+  `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted)">No matching Disbursement Vouchers.</td></tr>';
 }
+async function loadDVs() {
+  state.dvs = await api('/api/dvs' + fyParam());
+  renderDVs();
+}
+document.getElementById('searchDV').addEventListener('input', renderDVs);
+document.getElementById('filterDVStatus').addEventListener('change', renderDVs);
+document.getElementById('btnExportDVs').addEventListener('click', () => downloadAuthFile('/api/exports/dvs' + fyParam(), `DisbursementVouchers_FY${state.fy || ''}.csv`));
 
-// AUGMENTATIONS & DIRECT OBR
+window.openEditDV = (dvId) => {
+  const d = state.dvs.find(x => x.dv_id === dvId);
+  if (!d) return;
+  showModal(`
+    <div class="modal-header"><h3>Edit Check Info — ${esc(d.dv_number)}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="editDvForm">
+      <p>Payee: <strong>${esc(d.payee)}</strong> | Amount: <strong>${php(d.amount)}</strong></p>
+      <div class="grid-3">
+        <div class="form-group"><label>DV Date</label><input id="edDvDate" type="date" value="${esc(d.dv_date)}" required></div>
+        <div class="form-group"><label>Check Number</label><input id="edDvCheckNo" value="${esc(d.check_no || '')}" placeholder="e.g. CHK-001234"></div>
+        <div class="form-group"><label>Check Date</label><input id="edDvCheckDate" type="date" value="${esc(d.check_date || '')}"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('editDvForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/dvs/' + dvId, {
+          method: 'PUT',
+          body: JSON.stringify({
+            dv_date: document.getElementById('edDvDate').value || null,
+            check_no: document.getElementById('edDvCheckNo').value || null,
+            check_date: document.getElementById('edDvCheckDate').value || null,
+          }),
+        });
+        toast('DV updated', 'success');
+        closeModal();
+        loadDVs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+};
+
+window.openCancelDV = (dvId) => {
+  const d = state.dvs.find(x => x.dv_id === dvId);
+  if (!d) return;
+  showModal(`
+    <div class="modal-header"><h3>Void / Cancel DV ${esc(d.dv_number)}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="cancelDvForm">
+      <p>Voiding this DV will revert OBR <code>${esc(d.obr_number)}</code> from Paid back to Approved.</p>
+      <div class="form-group"><label>Reason for Void / Cancellation</label><textarea id="cancelDvReason" rows="2" required placeholder="e.g. Stale check / wrong payee..."></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Back</button>
+        <button type="submit" class="btn-danger">Void DV</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('cancelDvForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/dvs/' + dvId + '/cancel', {
+          method: 'POST',
+          body: JSON.stringify({ reason: document.getElementById('cancelDvReason').value }),
+        });
+        toast('DV ' + d.dv_number + ' voided', 'success');
+        closeModal();
+        loadDVs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+};
+
+// DIRECT OBR & AUGMENTATIONS
 document.getElementById('btnDirectOBR').addEventListener('click', () => openDirectOBRModal());
 window.openDirectOBRModal = async () => {
-  if (!state.accounts.length) state.accounts = await api('/api/accounts');
+  state.accounts = await api('/api/accounts' + fyParam());
   const accOpts = state.accounts.map(a => `<option value="${esc(a.account_code)}">${esc(a.account_code)} — ${esc(a.account_name)} (Avail: ${php(a.available)})</option>`).join('');
   showModal(`
     <div class="modal-header"><h3>New Direct OBR (No PR)</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
     <form id="directObrForm">
-      <div class="form-group"><label>Account Code</label><select id="dobrAcc">${accOpts}</select></div>
       <div class="grid-2">
+        <div class="form-group"><label>OBR Date</label><input id="dobrDate" type="date" value="${todayISO()}" required></div>
+        <div class="form-group"><label>Account Code</label><select id="dobrAcc">${accOpts}</select></div>
         <div class="form-group"><label>Payee</label><input id="dobrPayee" required></div>
         <div class="form-group"><label>Amount (PHP)</label><input id="dobrAmt" type="number" step="0.01" min="0.01" required></div>
       </div>
@@ -914,75 +1872,726 @@ window.openDirectOBRModal = async () => {
   document.getElementById('directObrForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
+      obr_date: document.getElementById('dobrDate').value || null,
       account_code: document.getElementById('dobrAcc').value,
       payee: document.getElementById('dobrPayee').value,
       purpose: document.getElementById('dobrPurpose').value,
       amount: parseFloat(document.getElementById('dobrAmt').value),
       force_over_budget: false,
     };
-    try {
-      let res = await api('/api/obrs/direct', { method: 'POST', body: JSON.stringify(payload) });
-      if (res.outcome === 'BudgetWarning') {
-        if (!confirm(res.message)) return;
-        payload.force_over_budget = true;
-        res = await api('/api/obrs/direct', { method: 'POST', body: JSON.stringify(payload) });
-      }
-      alert('Direct OBR ' + res.obr.obr_number + ' created successfully!');
-      closeModal();
-      loadOBRs();
-    } catch (err) { alert(err.message); }
+    await withSubmitting(e.target, async () => {
+      try {
+        let res = await api('/api/obrs/direct' + fyParam(), { method: 'POST', body: JSON.stringify(payload) });
+        if (res.outcome === 'BudgetWarning') {
+          if (!confirm(res.message)) return;
+          payload.force_over_budget = true;
+          res = await api('/api/obrs/direct' + fyParam(), { method: 'POST', body: JSON.stringify(payload) });
+        }
+        toast('Direct OBR ' + res.obr.obr_number + ' created!', 'success');
+        closeModal();
+        loadOBRs();
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 };
 
-async function loadAugmentations() {
-  const rows = await api('/api/augmentations');
-  document.getElementById('augmentationsBody').innerHTML = rows.map(a => `
+const AUG_REASONS = [
+  { id: 1, label: 'Savings from programmed or allotted appropriation free from any obligation or encumbrance and still available after satisfactory completion.' },
+  { id: 2, label: 'Savings from unavoidable discontinuance or abandonment of the work, activity or purpose for which the appropriation is originally authorized.' },
+  { id: 3, label: 'Savings arising from unobligated compensation and related costs pertaining to vacant positions and leaves of absence without pay.' },
+];
+
+function formatAugLines(lines, fallbackCode) {
+  if (!lines || !lines.length) return `<code>${esc(fallbackCode)}</code>`;
+  return lines.map(l =>
+    `<div><code>${esc(l.account_code)}</code> ${esc(l.account_name)} <small style="color:var(--muted)">(${php(l.amount)})</small></div>`
+  ).join('');
+}
+
+function renderAugmentations() {
+  const q = (document.getElementById('searchAug').value || '').trim().toLowerCase();
+  const filtered = state.augmentations.filter(a => {
+    if (!q) return true;
+    const srcText = (a.sources || []).map(l => l.account_code + ' ' + l.account_name).join(' ').toLowerCase();
+    const dstText = (a.destinations || []).map(l => l.account_code + ' ' + l.account_name).join(' ').toLowerCase();
+    return srcText.includes(q)
+      || dstText.includes(q)
+      || a.source_account_code.toLowerCase().includes(q)
+      || a.destination_account_code.toLowerCase().includes(q)
+      || a.justification.toLowerCase().includes(q)
+      || (a.signatory_name || '').toLowerCase().includes(q);
+  });
+  document.getElementById('augmentationsBody').innerHTML = filtered.map(a => `
     <tr>
-      <td>${esc(a.augmentation_date)}</td>
-      <td><code>${esc(a.source_account_code)}</code></td>
-      <td><code>${esc(a.destination_account_code)}</code></td>
+      <td style="white-space:nowrap">${esc(a.augmentation_date)}</td>
+      <td>${formatAugLines(a.sources, a.source_account_code)}</td>
+      <td>${formatAugLines(a.destinations, a.destination_account_code)}</td>
       <td class="num"><strong>${php(a.amount)}</strong></td>
       <td>${esc(a.justification)}</td>
-      <td>${esc(a.prepared_by)}</td>
+      <td>
+        <div>${esc(a.signatory_name || a.prepared_by)}</div>
+        ${a.signatory_title ? `<small style="color:var(--muted)">${esc(a.signatory_title)}</small>` : ''}
+      </td>
+      <td style="white-space:nowrap">
+        <button class="btn-secondary btn-sm" onclick="openPrintAugmentation(${a.augmentation_id})">Print / PDF</button>
+      </td>
     </tr>
-  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No budget augmentations yet.</td></tr>';
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No budget augmentations yet.</td></tr>';
 }
+async function loadAugmentations() {
+  state.augmentations = await api('/api/augmentations' + fyParam());
+  renderAugmentations();
+}
+document.getElementById('searchAug').addEventListener('input', renderAugmentations);
 
 document.getElementById('btnNewAugmentation').addEventListener('click', () => openAugmentationModal());
 window.openAugmentationModal = async () => {
-  state.accounts = await api('/api/accounts');
+  const [accs, settings] = await Promise.all([api('/api/accounts' + fyParam()), api('/api/settings')]);
+  state.accounts = accs;
   const accOpts = state.accounts.map(a => `<option value="${esc(a.account_code)}">${esc(a.account_code)} — ${esc(a.account_name)} (Avail: ${php(a.available)})</option>`).join('');
+  const reasonsHtml = AUG_REASONS.map(r => `
+    <label style="display:flex; align-items:flex-start; gap:8px; font-weight:400; margin-bottom:6px; cursor:pointer">
+      <input type="radio" name="augReason" value="${r.id}" ${r.id === 1 ? 'checked' : ''} style="width:auto; margin-top:3px">
+      <span style="font-size:12px; line-height:1.35">${esc(r.label)}</span>
+    </label>
+  `).join('');
+
   showModal(`
-    <div class="modal-header"><h3>New Budget Augmentation (Transfer)</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="modal-header"><h3>Request for Augmentation (Budget Transfer)</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
     <form id="augForm">
-      <div class="form-group"><label>Source Account</label><select id="augSrc">${accOpts}</select></div>
-      <div class="form-group"><label>Destination Account</label><select id="augDst">${accOpts}</select></div>
-      <div class="form-group"><label>Transfer Amount (PHP)</label><input id="augAmt" type="number" step="0.01" min="0.01" required></div>
-      <div class="form-group"><label>Justification</label><textarea id="augJust" rows="2" required></textarea></div>
+      <div class="grid-3">
+        <div class="form-group"><label>Date</label><input id="augDate" type="date" value="${todayISO()}" required></div>
+        <div class="form-group"><label>Allotment Class</label>
+          <select id="augClass">
+            <option value="MOOE">MOOE</option>
+            <option value="PS">PS</option>
+            <option value="Capital Outlay">Capital Outlay</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Allotment Release Order No. (optional)</label><input id="augAro" placeholder="e.g. ARO-2026-001"></div>
+      </div>
+      <div class="form-group">
+        <label>Office Name (Header on Request Form)</label>
+        <input id="augOffice" value="${esc(settings.office_name || 'Provincial Government of Cagayan')}" required>
+      </div>
+
+      <div class="card" style="padding:10px; margin-bottom:12px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <strong>FROM — Sources of Funds</strong>
+          <button type="button" class="btn-secondary btn-sm" id="btnAddAugSrc">+ Add Source</button>
+        </div>
+        <table>
+          <thead><tr><th>Object of Expenditure</th><th style="width:150px">Amount (PHP)</th><th style="width:42px"></th></tr></thead>
+          <tbody id="augSrcBody"></tbody>
+        </table>
+        <div style="text-align:right; margin-top:6px; font-weight:700">Total FROM: <span id="augFromTot">₱0.00</span></div>
+      </div>
+
+      <div class="card" style="padding:10px; margin-bottom:12px; background:#f8fafc">
+        <label style="margin-bottom:6px">Reason of Fund Availability</label>
+        ${reasonsHtml}
+      </div>
+
+      <div class="card" style="padding:10px; margin-bottom:12px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <strong>TO — Uses of Funds</strong>
+          <button type="button" class="btn-secondary btn-sm" id="btnAddAugDst">+ Add Destination</button>
+        </div>
+        <table>
+          <thead><tr><th>Object of Expenditure</th><th style="width:150px">Amount (PHP)</th><th style="width:42px"></th></tr></thead>
+          <tbody id="augDstBody"></tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-weight:700">
+          <span id="augBalanceStatus" style="font-size:12px"></span>
+          <span>Total TO: <span id="augToTot">₱0.00</span></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Justifications / Reasons for the Augmentation</label>
+        <textarea id="augJust" rows="3" required placeholder="State detailed justification for the augmentation..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group"><label>Requested By — Signatory Name</label><input id="augSigName" value="${esc(settings.pr_approver !== 'Approving Officer' ? settings.pr_approver : '')}" placeholder="e.g. JUAN DELA CRUZ"></div>
+        <div class="form-group"><label>Signatory Title / Designation</label><input id="augSigTitle" value="Head of the Requesting Office" placeholder="e.g. Provincial PESO Manager"></div>
+      </div>
+
+      <div class="form-group" style="display:flex; align-items:center; gap:8px">
+        <input id="augAutoPrint" type="checkbox" checked style="width:auto">
+        <label for="augAutoPrint" style="margin:0">Open Request for Augmentation (Print / Save as PDF) immediately after saving</label>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
-        <button type="submit" class="btn-primary">Execute Transfer</button>
+        <button type="submit" class="btn-primary">Execute Augmentation</button>
+      </div>
+    </form>
+  `, true);
+
+  const srcBody = document.getElementById('augSrcBody');
+  const dstBody = document.getElementById('augDstBody');
+
+  const recalcAugTotals = () => {
+    let fromTot = 0, toTot = 0;
+    srcBody.querySelectorAll('.aug-amt').forEach(i => fromTot += parseFloat(i.value) || 0);
+    dstBody.querySelectorAll('.aug-amt').forEach(i => toTot += parseFloat(i.value) || 0);
+    document.getElementById('augFromTot').textContent = php(fromTot);
+    document.getElementById('augToTot').textContent = php(toTot);
+    const st = document.getElementById('augBalanceStatus');
+    const diff = Math.round((fromTot - toTot) * 100) / 100;
+    if (fromTot > 0 && Math.abs(diff) < 0.005) {
+      st.textContent = '✓ FROM and TO totals are balanced';
+      st.style.color = 'var(--success)';
+    } else {
+      st.textContent = `FROM and TO must match (difference: ${php(Math.abs(diff))})`;
+      st.style.color = 'var(--danger)';
+    }
+  };
+
+  const addLineRow = (tbody, defaultIndex = 0) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><select class="aug-acc">${accOpts}</select></td>
+      <td><input class="aug-amt" type="number" step="0.01" min="0.01" required placeholder="0.00"></td>
+      <td><button type="button" class="btn-danger btn-sm aug-del">✕</button></td>
+    `;
+    const sel = tr.querySelector('.aug-acc');
+    if (sel.options.length > defaultIndex) sel.selectedIndex = defaultIndex;
+    tr.querySelector('.aug-amt').addEventListener('input', recalcAugTotals);
+    tr.querySelector('.aug-del').addEventListener('click', () => {
+      if (tbody.children.length > 1) { tr.remove(); recalcAugTotals(); }
+    });
+    tbody.appendChild(tr);
+    recalcAugTotals();
+  };
+
+  addLineRow(srcBody, 0);
+  addLineRow(dstBody, state.accounts.length > 1 ? 1 : 0);
+  document.getElementById('btnAddAugSrc').addEventListener('click', () => addLineRow(srcBody, 0));
+  document.getElementById('btnAddAugDst').addEventListener('click', () => addLineRow(dstBody, state.accounts.length > 1 ? 1 : 0));
+
+  document.getElementById('augForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sources = Array.from(srcBody.querySelectorAll('tr')).map(tr => ({
+      account_code: tr.querySelector('.aug-acc').value,
+      amount: parseFloat(tr.querySelector('.aug-amt').value),
+    }));
+    const destinations = Array.from(dstBody.querySelectorAll('tr')).map(tr => ({
+      account_code: tr.querySelector('.aug-acc').value,
+      amount: parseFloat(tr.querySelector('.aug-amt').value),
+    }));
+    const reasonEl = document.querySelector('input[name="augReason"]:checked');
+    const autoPrint = document.getElementById('augAutoPrint').checked;
+
+    await withSubmitting(e.target, async () => {
+      try {
+        const created = await api('/api/augmentations' + fyParam(), {
+          method: 'POST',
+          body: JSON.stringify({
+            date: document.getElementById('augDate').value || null,
+            office_name: document.getElementById('augOffice').value || null,
+            allotment_class: document.getElementById('augClass').value || null,
+            aro_number: document.getElementById('augAro').value || null,
+            fund_reason: reasonEl ? parseInt(reasonEl.value, 10) : 1,
+            sources,
+            destinations,
+            justification: document.getElementById('augJust').value,
+            signatory_name: document.getElementById('augSigName').value || null,
+            signatory_title: document.getElementById('augSigTitle').value || null,
+          }),
+        });
+        toast('Budget augmentation completed!', 'success');
+        closeModal();
+        await loadAugmentations();
+        if (autoPrint && created?.augmentation_id) {
+          openAuthReport('/api/reports/augmentation/' + created.augmentation_id);
+        }
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+};
+
+window.openPrintAugmentation = (augId) => {
+  const a = state.augmentations.find(x => x.augmentation_id === augId);
+  if (!a) return;
+  const reasonsHtml = AUG_REASONS.map(r => `
+    <label style="display:flex; align-items:flex-start; gap:8px; font-weight:400; margin-bottom:5px; cursor:pointer">
+      <input type="radio" name="pAugReason" value="${r.id}" ${(a.fund_reason || 1) === r.id ? 'checked' : ''} style="width:auto; margin-top:3px">
+      <span style="font-size:12px; line-height:1.3">${esc(r.label)}</span>
+    </label>
+  `).join('');
+
+  showModal(`
+    <div class="modal-header"><h3>Print Request for Augmentation (PDF)</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="printAugForm">
+      <p style="margin:0 0 12px; color:var(--muted); font-size:13px">
+        Review or enter the signatory name and form details below before generating the printable PDF.
+      </p>
+      <div class="form-group"><label>Office Name</label><input id="pAugOffice" value="${esc(a.office_name || state.settings?.office_name || 'Provincial Government of Cagayan')}" required></div>
+      <div class="grid-2">
+        <div class="form-group"><label>Allotment Class</label>
+          <select id="pAugClass">
+            ${['MOOE','PS','Capital Outlay'].map(c => `<option value="${c}" ${(a.allotment_class || 'MOOE') === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group"><label>Allotment Release Order No.</label><input id="pAugAro" value="${esc(a.aro_number || '')}" placeholder="Optional"></div>
+        <div class="form-group"><label>Requested By — Signatory Name</label><input id="pAugSigName" value="${esc(a.signatory_name || '')}" placeholder="e.g. JUAN DELA CRUZ"></div>
+        <div class="form-group"><label>Signatory Title / Designation</label><input id="pAugSigTitle" value="${esc(a.signatory_title || 'Head of the Requesting Office')}"></div>
+      </div>
+      <div class="form-group">
+        <label>Reason of Fund Availability</label>
+        ${reasonsHtml}
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save & Open Print / PDF</button>
       </div>
     </form>
   `);
-  document.getElementById('augForm').addEventListener('submit', async (e) => {
+  document.getElementById('printAugForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    try {
-      await api('/api/augmentations', {
-        method: 'POST',
-        body: JSON.stringify({
-          source_account_code: document.getElementById('augSrc').value,
-          destination_account_code: document.getElementById('augDst').value,
-          amount: parseFloat(document.getElementById('augAmt').value),
-          justification: document.getElementById('augJust').value,
-        }),
-      });
-      alert('Budget augmentation completed!');
-      closeModal();
-      loadAugmentations();
-    } catch (err) { alert(err.message); }
+    const rEl = document.querySelector('input[name="pAugReason"]:checked');
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/augmentations/' + augId + '/signatory', {
+          method: 'PUT',
+          body: JSON.stringify({
+            office_name: document.getElementById('pAugOffice').value || null,
+            allotment_class: document.getElementById('pAugClass').value || null,
+            aro_number: document.getElementById('pAugAro').value || null,
+            fund_reason: rEl ? parseInt(rEl.value, 10) : 1,
+            signatory_name: document.getElementById('pAugSigName').value || null,
+            signatory_title: document.getElementById('pAugSigTitle').value || null,
+          }),
+        });
+        closeModal();
+        await loadAugmentations();
+        openAuthReport('/api/reports/augmentation/' + augId);
+      } catch (err) { toast(err.message, 'error'); }
+    });
   });
 };
+
+// FISCAL YEARS & YEAR-END ROLLOVER (ADMIN)
+function renderFiscalYearsTable() {
+  const tbody = document.getElementById('fyTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = state.fiscalYears.map(f => `
+    <tr>
+      <td><strong>FY ${f.fiscal_year}</strong> ${f.is_default ? '<span class="badge b-served">Default</span>' : ''}</td>
+      <td><span class="${badgeClass(f.status === 'Open' ? 'Active' : 'Cancelled')}">${esc(f.status)}</span></td>
+      <td class="num">${f.account_count}</td>
+      <td class="num">${php(f.total_budget)}</td>
+      <td class="num">${php(f.total_obligated)}</td>
+      <td class="num"><strong>${php(f.total_available)}</strong></td>
+      <td>${esc(f.notes || '—')}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-secondary btn-sm" onclick="viewFiscalYear(${f.fiscal_year})">View</button>
+        ${!f.is_default ? `<button class="btn-secondary btn-sm" onclick="setDefaultFY(${f.fiscal_year})">Set Default</button>` : ''}
+        <button class="btn-primary btn-sm" onclick="openRolloverModal(${f.fiscal_year})">Rollover →</button>
+        ${f.status === 'Open'
+          ? `<button class="btn-warning btn-sm" onclick="toggleFYStatus(${f.fiscal_year}, 'close')">Close</button>`
+          : `<button class="btn-success btn-sm" onclick="toggleFYStatus(${f.fiscal_year}, 'reopen')">Reopen</button>`}
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">No fiscal years found.</td></tr>';
+}
+
+window.viewFiscalYear = (year) => {
+  state.fy = year;
+  document.getElementById('fySelector').value = String(year);
+  updateFyBanner();
+  switchTab('dashboard');
+};
+
+window.setDefaultFY = async (year) => {
+  try {
+    await api(`/api/fiscal-years/${year}/set-default`, { method: 'POST' });
+    toast(`FY ${year} is now the active default year`, 'success');
+    await loadFiscalYears(year);
+  } catch (err) { toast(err.message, 'error'); }
+};
+
+window.toggleFYStatus = async (year, action) => {
+  const label = action === 'close' ? `Close FY ${year} (read-only archive)` : `Reopen FY ${year} for edits`;
+  if (!confirm(`${label}?`)) return;
+  try {
+    await api(`/api/fiscal-years/${year}/${action}`, { method: 'POST' });
+    toast(`FY ${year} ${action === 'close' ? 'closed' : 'reopened'}`, 'success');
+    await loadFiscalYears(state.fy);
+  } catch (err) { toast(err.message, 'error'); }
+};
+
+document.getElementById('btnNewBlankFY').addEventListener('click', () => {
+  const maxYear = Math.max(...state.fiscalYears.map(f => f.fiscal_year), new Date().getFullYear());
+  showModal(`
+    <div class="modal-header"><h3>Create Blank Fiscal Year</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="blankFyForm">
+      <div class="form-group"><label>Fiscal Year</label><input id="bfyYear" type="number" min="2000" max="2100" value="${maxYear + 1}" required></div>
+      <div class="form-group"><label>Notes / Appropriation Ordinance</label><input id="bfyNotes" placeholder="e.g. FY ${maxYear + 1} Annual Budget"></div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px">
+        <input id="bfyDef" type="checkbox" style="width:auto">
+        <label for="bfyDef" style="margin:0">Set as active default Fiscal Year</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Create Year</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('blankFyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const year = parseInt(document.getElementById('bfyYear').value, 10);
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/fiscal-years', {
+          method: 'POST',
+          body: JSON.stringify({
+            fiscal_year: year,
+            notes: document.getElementById('bfyNotes').value || null,
+            set_as_default: document.getElementById('bfyDef').checked,
+          }),
+        });
+        toast(`Created blank FY ${year}`, 'success');
+        closeModal();
+        await loadFiscalYears(year);
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+});
+
+document.getElementById('btnStartRollover').addEventListener('click', () => {
+  const src = state.fy || (state.fiscalYears[0]?.fiscal_year);
+  if (src) openRolloverModal(src);
+});
+
+window.openRolloverModal = async (sourceYear) => {
+  try {
+    const prev = await api(`/api/fiscal-years/${sourceYear}/rollover-preview`);
+    if (!prev.accounts.length) {
+      toast(`FY ${sourceYear} has no budget accounts to roll over.`, 'error');
+      return;
+    }
+    showModal(`
+      <div class="modal-header">
+        <h3>Year-End Rollover Wizard — From FY ${prev.source_year}</h3>
+        <button class="btn-secondary btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <form id="rolloverForm">
+        ${prev.open_pr_count > 0 ? `<div class="alert alert-info">Note: FY ${prev.source_year} still has <strong>${prev.open_pr_count}</strong> active unobligated PR(s). Unobligated PRs are not carried into the new year automatically.</div>` : ''}
+        <div class="grid-3">
+          <div class="form-group"><label>Target Fiscal Year</label><input id="roTarget" type="number" min="2000" max="2100" value="${prev.suggested_target_year}" required></div>
+          <div class="form-group" style="grid-column:span 2"><label>Ordinance / Rollover Notes</label><input id="roNotes" value="Rolled over from FY ${prev.source_year} Annual Budget"></div>
+        </div>
+        <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px">
+          <label style="display:flex; align-items:center; gap:6px; margin:0"><input id="roCloseSrc" type="checkbox" checked style="width:auto"> Close FY ${prev.source_year} (Read-Only Archive)</label>
+          <label style="display:flex; align-items:center; gap:6px; margin:0"><input id="roSetDef" type="checkbox" checked style="width:auto"> Set Target Year as Active Default</label>
+        </div>
+
+        <div class="card" style="padding:10px; background:#f8fafc; margin-bottom:12px">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+            <strong style="font-size:12px">Bulk Next-Year Adjustment:</strong>
+            <input id="roPct" type="number" step="0.1" value="0" style="width:90px" placeholder="%">
+            <span style="font-size:12px; color:var(--muted)">% (e.g. 10 for +10%, -5 for -5%)</span>
+            <button type="button" id="btnApplyPct" class="btn-secondary btn-sm">Apply % to Selected</button>
+            <button type="button" id="btnResetBudgets" class="btn-secondary btn-sm">Reset to FY ${prev.source_year} Budgets</button>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width:32px"><input id="roSelectAll" type="checkbox" checked style="width:auto"></th>
+              <th>Account</th>
+              <th class="num">FY ${prev.source_year} Budget</th>
+              <th class="num">FY ${prev.source_year} Avail.</th>
+              <th style="width:95px" title="Add prior year remaining Available balance (e.g. Continuing Appropriation / Capital Outlay)">+ Carryover</th>
+              <th style="width:155px">New FY Budget (PHP)</th>
+              <th style="width:75px">10% Cont.</th>
+            </tr>
+          </thead>
+          <tbody id="roAccountsBody"></tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-weight:700">
+          <span id="roCountSummary"></span>
+          <span>Total Target Budget: <span id="roTotalBudget">₱0.00</span></span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-success">Execute Year-End Rollover</button>
+        </div>
+      </form>
+    `, true);
+
+    const tbody = document.getElementById('roAccountsBody');
+    const recalcTotal = () => {
+      let total = 0, count = 0;
+      tbody.querySelectorAll('tr').forEach(tr => {
+        if (tr.querySelector('.ro-inc').checked) {
+          count++;
+          total += parseFloat(tr.querySelector('.ro-budget').value) || 0;
+        }
+      });
+      document.getElementById('roCountSummary').textContent = `${count} of ${prev.accounts.length} accounts selected`;
+      document.getElementById('roTotalBudget').textContent = php(total);
+    };
+
+    prev.accounts.forEach(a => {
+      const tr = document.createElement('tr');
+      tr.dataset.code = a.account_code;
+      tr.dataset.name = a.account_name;
+      tr.dataset.baseBudget = String(a.budget);
+      tr.dataset.avail = String(Math.max(0, a.available));
+      tr.innerHTML = `
+        <td><input class="ro-inc" type="checkbox" checked style="width:auto"></td>
+        <td>
+          <div><strong>${esc(a.account_name)}</strong></div>
+          <div style="font-size:11px; color:var(--muted)"><code>${esc(a.account_code)}</code>${a.category ? ' · ' + esc(a.category) : ''}</div>
+        </td>
+        <td class="num">${php(a.budget)}</td>
+        <td class="num">${php(a.available)}</td>
+        <td style="text-align:center"><input class="ro-carry" type="checkbox" style="width:auto" title="Add ${php(Math.max(0, a.available))} carryover"></td>
+        <td><input class="ro-budget" type="number" step="0.01" min="0.01" value="${a.budget.toFixed(2)}" required></td>
+        <td style="text-align:center"><input class="ro-cont" type="checkbox" style="width:auto" ${a.contingency ? 'checked' : ''}></td>
+      `;
+      const budgetInp = tr.querySelector('.ro-budget');
+      const carryChk = tr.querySelector('.ro-carry');
+      const incChk = tr.querySelector('.ro-inc');
+      carryChk.addEventListener('change', () => {
+        const cur = parseFloat(budgetInp.value) || 0;
+        const av = parseFloat(tr.dataset.avail) || 0;
+        const next = carryChk.checked ? cur + av : Math.max(0.01, cur - av);
+        budgetInp.value = next.toFixed(2);
+        recalcTotal();
+      });
+      budgetInp.addEventListener('input', recalcTotal);
+      incChk.addEventListener('change', () => {
+        budgetInp.disabled = !incChk.checked;
+        recalcTotal();
+      });
+      tbody.appendChild(tr);
+    });
+    recalcTotal();
+
+    document.getElementById('roSelectAll').addEventListener('change', (e) => {
+      tbody.querySelectorAll('tr').forEach(tr => {
+        tr.querySelector('.ro-inc').checked = e.target.checked;
+        tr.querySelector('.ro-budget').disabled = !e.target.checked;
+      });
+      recalcTotal();
+    });
+    document.getElementById('btnApplyPct').addEventListener('click', () => {
+      const pct = parseFloat(document.getElementById('roPct').value) || 0;
+      const mult = 1 + pct / 100;
+      tbody.querySelectorAll('tr').forEach(tr => {
+        if (!tr.querySelector('.ro-inc').checked) return;
+        const base = parseFloat(tr.dataset.baseBudget) || 0;
+        const av = tr.querySelector('.ro-carry').checked ? (parseFloat(tr.dataset.avail) || 0) : 0;
+        tr.querySelector('.ro-budget').value = Math.max(0.01, base * mult + av).toFixed(2);
+      });
+      recalcTotal();
+    });
+    document.getElementById('btnResetBudgets').addEventListener('click', () => {
+      tbody.querySelectorAll('tr').forEach(tr => {
+        tr.querySelector('.ro-carry').checked = false;
+        tr.querySelector('.ro-budget').value = parseFloat(tr.dataset.baseBudget).toFixed(2);
+      });
+      recalcTotal();
+    });
+
+    document.getElementById('rolloverForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetYear = parseInt(document.getElementById('roTarget').value, 10);
+      const accounts = [];
+      tbody.querySelectorAll('tr').forEach(tr => {
+        if (!tr.querySelector('.ro-inc').checked) return;
+        accounts.push({
+          account_code: tr.dataset.code,
+          account_name: tr.dataset.name,
+          new_budget: parseFloat(tr.querySelector('.ro-budget').value),
+          contingency: tr.querySelector('.ro-cont').checked,
+        });
+      });
+      if (!accounts.length) {
+        toast('Select at least one account to roll over.', 'error');
+        return;
+      }
+      if (!confirm(`Execute rollover from FY ${prev.source_year} to FY ${targetYear} with ${accounts.length} account(s)?`)) return;
+      await withSubmitting(e.target, async () => {
+        try {
+          const res = await api('/api/fiscal-years/rollover', {
+            method: 'POST',
+            body: JSON.stringify({
+              source_year: prev.source_year,
+              target_year: targetYear,
+              notes: document.getElementById('roNotes').value || null,
+              close_source_year: document.getElementById('roCloseSrc').checked,
+              set_as_default: document.getElementById('roSetDef').checked,
+              accounts,
+            }),
+          });
+          toast(`Rollover complete! FY ${res.target_year} initialized with ${res.accounts_created} account(s).`, 'success');
+          closeModal();
+          await loadFiscalYears(res.target_year);
+          switchTab('dashboard');
+        } catch (err) { toast(err.message, 'error'); }
+      });
+    });
+  } catch (err) { toast(err.message, 'error'); }
+};
+
+// USERS (ADMIN)
+async function loadUsers() {
+  state.users = await api('/api/users');
+  document.getElementById('usersBody').innerHTML = state.users.map(u => `
+    <tr>
+      <td><code>${esc(u.username)}</code></td>
+      <td>${esc(u.full_name)}</td>
+      <td><span class="badge b-served">${esc(u.role)}</span></td>
+      <td><span class="${badgeClass(u.is_active ? 'Active' : 'Inactive')}">${u.is_active ? 'Active' : 'Inactive'}</span></td>
+      <td>${esc(u.created_date || '—')}</td>
+      <td><button class="btn-secondary btn-sm" onclick="openEditUser(${u.user_id})">Edit</button></td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('btnAddUser').addEventListener('click', () => {
+  showModal(`
+    <div class="modal-header"><h3>Add Staff User</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="addUserForm">
+      <div class="grid-2">
+        <div class="form-group"><label>Username</label><input id="nuUser" minlength="3" required></div>
+        <div class="form-group"><label>Full Name</label><input id="nuName" required></div>
+        <div class="form-group"><label>Role</label>
+          <select id="nuRole"><option value="Encoder">Encoder (PR/OBR/DV)</option><option value="Viewer">Viewer (Read-Only)</option><option value="Admin">Admin (Full Access)</option></select>
+        </div>
+        <div class="form-group"><label>Password (min 6 chars)</label><input id="nuPass" type="password" minlength="6" required></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Create User</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/users', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: document.getElementById('nuUser').value,
+            full_name: document.getElementById('nuName').value,
+            role: document.getElementById('nuRole').value,
+            password: document.getElementById('nuPass').value,
+          }),
+        });
+        toast('User created', 'success');
+        closeModal();
+        loadUsers();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+});
+
+window.openEditUser = (id) => {
+  const u = state.users.find(x => x.user_id === id);
+  if (!u) return;
+  showModal(`
+    <div class="modal-header"><h3>Edit User: ${esc(u.username)}</h3><button class="btn-secondary btn-sm" onclick="closeModal()">✕</button></div>
+    <form id="editUserForm">
+      <div class="grid-2">
+        <div class="form-group"><label>Full Name</label><input id="euName" value="${esc(u.full_name)}" required></div>
+        <div class="form-group"><label>Role</label>
+          <select id="euRole">
+            <option value="Admin" ${u.role==='Admin'?'selected':''}>Admin</option>
+            <option value="Encoder" ${u.role==='Encoder'?'selected':''}>Encoder</option>
+            <option value="Viewer" ${u.role==='Viewer'?'selected':''}>Viewer</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Reset Password (leave blank to keep current)</label><input id="euPass" type="password" minlength="6" placeholder="Optional new password"></div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px">
+        <input id="euActive" type="checkbox" style="width:auto" ${u.is_active?'checked':''}>
+        <label for="euActive" style="margin:0">Account Active</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </div>
+    </form>
+  `);
+  document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await withSubmitting(e.target, async () => {
+      try {
+        await api('/api/users/' + id, {
+          method: 'PUT',
+          body: JSON.stringify({
+            full_name: document.getElementById('euName').value,
+            role: document.getElementById('euRole').value,
+            is_active: document.getElementById('euActive').checked,
+            new_password: document.getElementById('euPass').value || null,
+          }),
+        });
+        toast('User updated', 'success');
+        closeModal();
+        loadUsers();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+};
+
+// SETTINGS & BACKUP (ADMIN)
+function updatePrPrefixHint() {
+  const raw = (document.getElementById('setPrPrefix').value || '').trim();
+  const norm = !raw ? '1011-' : (raw.endsWith('-') ? raw : raw + '-');
+  const yy = String(state.fy || new Date().getFullYear()).slice(-2);
+  const mm = String(new Date().getMonth() + 1).padStart(2, '0');
+  document.getElementById('setPrPrefixHint').textContent = `Example PR Number: ${norm}${yy}-${mm}-001`;
+}
+document.getElementById('setPrPrefix').addEventListener('input', updatePrPrefixHint);
+
+async function loadSettings() {
+  const s = await api('/api/settings');
+  state.settings = s;
+  document.getElementById('setOffice').value = s.office_name;
+  document.getElementById('setDeptShort').value = s.department_short || '';
+  document.getElementById('setPrPrefix').value = s.pr_prefix || '1011-';
+  document.getElementById('setFY').value = s.fiscal_year;
+  document.getElementById('setPrApp').value = s.pr_approver;
+  document.getElementById('setObrCert').value = s.obr_certifier;
+  document.getElementById('setDvApp').value = s.dv_approver;
+  updatePrPrefixHint();
+}
+document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await withSubmitting(e.target, async () => {
+    try {
+      const saved = await api('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          office_name: document.getElementById('setOffice').value,
+          department_short: document.getElementById('setDeptShort').value,
+          pr_prefix: document.getElementById('setPrPrefix').value,
+          fiscal_year: document.getElementById('setFY').value,
+          pr_approver: document.getElementById('setPrApp').value,
+          obr_certifier: document.getElementById('setObrCert').value,
+          dv_approver: document.getElementById('setDvApp').value,
+        }),
+      });
+      state.settings = saved;
+      document.getElementById('setPrPrefix').value = saved.pr_prefix;
+      document.getElementById('loginOfficeSub').textContent = saved.office_name;
+      updatePrPrefixHint();
+      toast('Settings saved', 'success');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+});
+document.getElementById('btnDownloadBackup').addEventListener('click', () => {
+  downloadAuthFile('/api/admin/backup', 'budget_monitor_backup.db');
+});
 
 // AUDIT TRAIL
 function auditQueryParams() {
@@ -1009,8 +2618,9 @@ async function loadAudit() {
       <td><code>${esc(r.table_name)}</code></td>
       <td>${r.record_id}</td>
       <td>${esc(r.details || '')}</td>
+      <td><code>${esc(r.ip_address || '—')}</code></td>
     </tr>
-  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">No audit entries found.</td></tr>';
+  `).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">No audit entries found.</td></tr>';
 }
 document.getElementById('btnApplyAudit').addEventListener('click', loadAudit);
 document.getElementById('btnRefreshAudit').addEventListener('click', loadAudit);
@@ -1019,17 +2629,15 @@ document.getElementById('btnClearAudit').addEventListener('click', () => {
   loadAudit();
 });
 document.getElementById('btnExportAudit').addEventListener('click', () => {
-  const p = auditQueryParams();
-  p.set('token', state.token);
-  window.open('/api/audit/export?' + p.toString(), '_blank');
+  const qs = auditQueryParams().toString();
+  downloadAuthFile('/api/audit/export' + (qs ? '?' + qs : ''), 'AuditTrail.csv');
 });
 
 window.openReport = (kind, id) => {
-  window.open(`/api/reports/${kind}/${id}?token=${encodeURIComponent(state.token)}`, '_blank');
+  openAuthReport(`/api/reports/${kind}/${id}`);
 };
 
 bootstrap();
 </script>
 </body>
 </html>
-
