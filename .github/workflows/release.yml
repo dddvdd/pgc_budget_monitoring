@@ -1,0 +1,88 @@
+name: Build & Release (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run automated tests
+        run: cargo test --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Package release zip
+        id: package
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev-$($env:GITHUB_SHA.Substring(0, 7))" }
+          $stageDir = "release_stage"
+          $zipName = "BudgetMonitor-$version-win64.zip"
+
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+          Copy-Item "target\release\budget_monitor.exe" "$stageDir\"
+          Copy-Item "autorun.bat", "stoprun.bat", "start.bat", "banner.ps1", "README.md", "LICENSE" "$stageDir\"
+
+          Compress-Archive -Path "$stageDir\*" -DestinationPath $zipName -Force
+
+          $hash = (Get-FileHash -Algorithm SHA256 $zipName).Hash.ToLower()
+          "$hash  $zipName" | Out-File -FilePath "$zipName.sha256" -Encoding ascii
+
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+          echo "zip_name=$zipName" >> $env:GITHUB_OUTPUT
+
+      - name: Upload unsigned artifact (for SignPath / inspection)
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: budget-monitor-win64
+          path: |
+            ${{ steps.package.outputs.zip_name }}
+            ${{ steps.package.outputs.zip_name }}.sha256
+          if-no-files-found: error
+
+      # ------------------------------------------------------------------
+      # SIGNPATH FOUNDATION CODE SIGNING (Uncomment after approval)
+      # 1. Add repo secret:   SIGNPATH_API_TOKEN
+      # 2. Add repo variable: SIGNPATH_ORGANIZATION_ID
+      # 3. Configure project "budget-monitor" & signing policy in SignPath
+      # ------------------------------------------------------------------
+      # - name: Submit signing request to SignPath
+      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+      #     organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+      #     project-slug: budget-monitor
+      #     signing-policy-slug: release-signing
+      #     github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      #     wait-for-completion: true
+      #     output-artifact-directory: signed_output
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ${{ steps.package.outputs.zip_name }}
+            ${{ steps.package.outputs.zip_name }}.sha256

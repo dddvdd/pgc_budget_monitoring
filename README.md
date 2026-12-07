@@ -124,6 +124,12 @@ Go to **Settings & Backup → Download Database Backup (.db)** and save the copy
 5. Whenever you need to shut down the server (e.g., for updates), double-click **`stoprun.bat`**.
    _(Tips: Click **Allow access** on Windows Firewall the first time; ask IT for a Static IP so the link never changes; drop a shortcut to `autorun.bat` in `shell:startup` if you want it to start automatically when Windows boots.)_
 
+### Multiple Offices on the Same Network
+
+Each copy of the app stores its own separate `budget_monitor.db` file. If multiple offices share the same Wi-Fi / LAN:
+- Run **1 Host PC per office** — each office gets its own unique IP link (e.g., `http://192.168.1.10:8080`, `http://192.168.1.20:8080`) with completely separate data.
+- Make sure every office **changes the default `admin` password** and sets its **Office / Agency Full Name** in **Settings & Backup** (shown on the login page).
+
 ---
 
 ## 🧯 Troubleshooting & Common Fixes
@@ -135,6 +141,7 @@ Go to **Settings & Backup → Download Database Backup (.db)** and save the copy
 | **The IP link changed after a router reboot**                            | Double-click **`autorun.bat`** on the Host PC — it will safely display the new green `http://<IP>:8080` link without restarting the app.<br>• _Permanent fix:_ Ask IT/MISD to assign a **Static IP** (DHCP reservation) to the Host PC so staff can bookmark one link forever.                                                     |
 | **"File in use" when updating `.exe` or copying `.db`**                  | The server is still running silently in the background.<br>• Double-click **`stoprun.bat`** first, then copy/replace the file, then run **`autorun.bat`** again.<br>• _For backups:_ You don't need to stop the server — just use **Settings & Backup → Download Database Backup (.db)** inside the app.                           |
 | **Windows shows "Windows protected your PC" (SmartScreen)**              | Normal for internal unsigned `.exe` files.<br>• Click **More info** → **Run anyway**.                                                                                                                                                                                                                                              |
+| **"Windows cannot access the specified device, path, or file" (Smart App Control)** | Windows 11 **Smart App Control** blocks unsigned `.exe` files.<br>• **Recommended (no settings changed):** Run **`autorun.bat`** on another office PC (Windows 10 or Windows 11 without Smart App Control) and open the `http://<Host-IP>:8080` link in Chrome/Edge on this PC.<br>• _Alternative:_ Turn off Smart App Control in **Windows Security → App & browser control → Smart App Control settings**. |
 | **Server fails to start / Port `8080` already in use**                   | 1. Double-click **`stoprun.bat`** in case an old copy is running.<br>2. Open **`server_error.log`** in Notepad to see the exact error.<br>3. If another app uses port `8080`, run on another port (e.g. `.\budget_monitor.exe --bind 0.0.0.0:8081`).                                                                               |
 | **Can't add/edit PRs, OBRs, or Accounts (Read-Only banner)**             | Check the **Fiscal Year dropdown** at the top-left of the sidebar.<br>• **Closed** years are read-only archives. Switch to the **Open** year (or ask Admin to click **Reopen** in **Fiscal Years & Rollover**).                                                                                                                    |
 | **Database conflict copies (`budget_monitor.db-wal` / OneDrive errors)** | The folder was placed inside OneDrive.<br>• Double-click **`stoprun.bat`**, move the entire folder to a local drive like **`C:\BudgetMonitor\`**, then run **`autorun.bat`**.                                                                                                                                                      |
@@ -156,6 +163,12 @@ cargo run -- --dev --bind 127.0.0.1:8080
 # Build fresh standalone release executable
 cargo build --release
 ```
+
+---
+
+## 🔒 Privacy & Offline Operation
+
+This application runs **100% locally / on your office LAN**. It does **not** connect to external servers, does **not** transmit data outside your network, and collects **zero telemetry or analytics**. All budget records remain strictly inside your local `budget_monitor.db` file.
 
 ---
 
