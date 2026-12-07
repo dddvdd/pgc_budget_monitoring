@@ -170,6 +170,10 @@ cargo build --release
 
 This application runs **100% locally / on your office LAN**. It does **not** connect to external servers, does **not** transmit data outside your network, and collects **zero telemetry or analytics**. All budget records remain strictly inside your local `budget_monitor.db` file.
 
+## 🔐 Code Signing
+
+Free code signing provided by [SignPath.io](https://signpath.io/), using a certificate by [SignPath Foundation](https://signpath.org/).
+
 ---
 
 ## 📜 Disclaimer & Terms of Use ("AS IS")
